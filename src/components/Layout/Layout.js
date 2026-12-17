@@ -31,9 +31,13 @@ const Layout = () => {
     <div className="Layout">
       <div id="blob"></div>
       <div id="blur"></div>
-      <Navbar />
-      <Outlet />
-      <Footer />
+      {/* Everything but the background glow, so the zoom into the monitor
+          (V1Screen.js) can scale the page while the glow stays put */}
+      <div className="Layout-page">
+        <Navbar />
+        <Outlet />
+        <Footer />
+      </div>
     </div>
   );
 };

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><link rel="icon" href="/v1/favicon.ico"/><meta name="viewport" content="width=device-width"><meta name="viewport" content="initial-scale=1,user-scalable=no"><meta name="theme-color" content="#000000"/><meta name="description" content="Ioav's terminal portfolio website "/><link rel="apple-touch-icon" href="/v1/logo448.png"/><link rel="manifest" href="/v1/manifest.json"/><title>ioav.dev | Terminal Portfolio</title><script defer="defer" src="/v1/static/js/main.47ff16f3.js"></script><link href="/v1/static/css/main.46fd4b24.css" rel="stylesheet"><base target="_blank"><script>
+(function () {
+  if (window.parent === window) return;
+  function powerOff() { window.parent.postMessage({ type: "v1:power-off" }, location.origin); }
+  addEventListener("keydown", function (event) {
+    if (event.key === "Escape") return powerOff();
+    var field = document.getElementById("command-field");
+    if (event.key === "Enter" && event.target === field && /^(exit|logout)$/.test(field.value.trim())) powerOff();
+  });
+})();
+</script></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div></body></html>

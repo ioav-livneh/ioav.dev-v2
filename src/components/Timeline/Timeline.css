@@ -1,17 +1,148 @@
+/* The timeline's own solid background, out to both edges of the window even
+   though the section sits in the page's centre column. The section is above
+   the cursor glow (#blob) and its blur (.section's z-index), so the glow is
+   hidden wherever the timeline is. --bg starts as the site's colour and
+   darkens as you scroll back in time (set on the section by
+   useTimelineScroll). Below everything else in the section, stars included. */
+.Timeline::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: var(--bg);
+}
+
 .Timeline-hint {
   font-size: 15px;
   color: var(--text-muted);
 }
 
-/* ---------- Track: the line and its two columns ---------- */
+/* ---------- Track: the line down the middle ---------- */
 
-/* Two columns: the date on the left, the event on the right, with a vertical
-   line running between them for the full length of the page.
-   --when-w is the date column's width; --line-x is where the line sits. */
+/* A vertical line down the middle of the page, the full length of the
+   timeline. Entries alternate sides (li.is-left, from timelineLayout.js), each
+   with its date across the line from its text; the pictures after an entry go
+   on the other side from it. --line-x is where the line sits. On phones
+   there's no room for two sides, so the line moves to the left edge (see the
+   narrow screens section). */
 .Timeline-track {
-  --when-w: 12.5rem;
-  --line-x: calc(var(--when-w) + 28px);
+  --line-x: 50%;
   position: relative;
+}
+
+/* ---------- The beam of light ---------- */
+
+/* The full width of the window, from the top of the track down to the Big
+   Bang's dot (--light-height, measured by useTimelineScroll). The SVG is
+   stretched to fit, so its triangle runs from the window's two edges at the
+   top to a point on the line at the Big Bang: two hard edges of light that
+   close in steadily as you go down, with a faint wash of light between them.
+   Strokes stay the same width however far it's stretched
+   (non-scaling-stroke). Fades in from the top of the timeline. */
+.Timeline-light {
+  --light: var(--cyan);
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: var(--light-height, 0px);
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 500px);
+  mask-image: linear-gradient(to bottom, transparent, #000 500px);
+}
+
+.Timeline-light-fill {
+  fill: color-mix(in srgb, var(--light) 4%, transparent);
+}
+
+.Timeline-light-edge,
+.Timeline-light-glow {
+  fill: none;
+  stroke: var(--light);
+  vector-effect: non-scaling-stroke;
+}
+
+.Timeline-light-edge {
+  stroke-width: 1.5px;
+  stroke-opacity: 0.55;
+}
+
+/* A soft halo around each edge */
+.Timeline-light-glow {
+  stroke-width: 10px;
+  stroke-opacity: 0.07;
+}
+
+/* ---------- Rock layers ---------- */
+
+/* Behind "Life on Earth", the window's full width: faint bands of sandstone,
+   iron-red and shale, like a cliff face, so scrolling down is digging into
+   older and older rock. Two patterns of different lengths laid over each
+   other, so the layers don't visibly repeat. Each gap's piece starts where
+   its li does, shifted up by --offset (its distance from where the rock
+   began) so the layers run on unbroken. */
+.Timeline-rock {
+  --sand: rgb(200 155 105 / 0.07);
+  --iron: rgb(165 90 60 / 0.08);
+  --shale: rgb(120 110 100 / 0.07);
+  --seam: rgb(235 205 165 / 0.12);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 40px,
+      var(--seam) 40px 41px,
+      var(--sand) 41px 58px,
+      transparent 58px 120px,
+      var(--iron) 120px 168px,
+      var(--seam) 168px 169px,
+      transparent 169px 176px,
+      var(--sand) 176px 184px,
+      transparent 184px 262px,
+      var(--shale) 262px 330px,
+      var(--iron) 330px 337px,
+      transparent 337px 410px,
+      var(--seam) 410px 411px,
+      var(--sand) 411px 420px,
+      var(--shale) 420px 470px,
+      transparent 470px 541px,
+      var(--iron) 541px 560px,
+      transparent 560px 620px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 210px,
+      var(--shale) 210px 380px,
+      transparent 380px 640px,
+      var(--sand) 640px 700px,
+      var(--seam) 700px 701px,
+      transparent 701px 850px,
+      var(--iron) 850px 990px,
+      transparent 990px 1130px
+    );
+  background-position: 0 calc(-1 * var(--offset, 0px));
+}
+
+/* Fades in where the rock begins */
+.Timeline-rock.is-first {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 700px);
+  mask-image: linear-gradient(to bottom, transparent, #000 700px);
+}
+
+/* Ends where the Earth formed (--end below the entry's dot), with a bright
+   last seam: the surface of the newborn Earth, with nothing beneath it */
+.Timeline-rock.is-last {
+  bottom: auto;
+  height: calc(0.55em + 4.5px + var(--end));
+  border-bottom: 1px solid rgb(235 205 165 / 0.18);
 }
 
 /* The line fades in at the top and runs down into the Big Bang */
@@ -31,64 +162,15 @@
   padding: 0;
 }
 
-/* ---------- Era chapter headings ---------- */
-
-.Timeline-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--when-w) 1fr;
-  column-gap: 56px;
-  align-items: baseline;
-  padding: 24px 0 72px;
-}
-
-/* Diamond on the line, bigger than an entry's dot */
-.Timeline-card::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--line-x) - 7px);
-  top: calc(24px + 0.9em);
-  width: 15px;
-  height: 15px;
-  rotate: 45deg;
-  background: var(--bg);
-  border: 1.5px solid var(--accent);
-  box-sizing: border-box;
-}
-
-.Timeline-card-number {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--accent);
-  text-align: right;
-}
-
-.Timeline-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.Timeline-card-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2rem, 5.2vw, 3.4rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.Timeline-card-subtitle {
-  font-size: 17px;
-  color: var(--text-muted);
-}
-
 /* ---------- Entries ---------- */
 
 .Timeline-row {
   position: relative;
   display: grid;
-  grid-template-columns: var(--when-w) 1fr;
-  column-gap: 56px;
+  /* Left side, a gap around the line, right side. The date takes one side
+     and the text the other. */
+  grid-template-columns: 1fr 56px 1fr;
+  grid-template-areas: "when . what";
   align-items: baseline;
 }
 
@@ -107,7 +189,7 @@
   transition: background 0.4s ease, box-shadow 0.4s ease;
 }
 
-/* Lights up once the entry has passed the middle of the window
+/* Lights up once the entry has passed the reading line
    (is-lit is toggled by useTimelineScroll) */
 .Timeline-row.is-lit::before {
   background: var(--cyan);
@@ -115,6 +197,7 @@
 }
 
 .Timeline-when {
+  grid-area: when;
   font-family: var(--font-mono);
   font-size: 14px;
   color: var(--cyan);
@@ -122,6 +205,7 @@
 }
 
 .Timeline-what {
+  grid-area: what;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 1.15rem;
@@ -139,94 +223,412 @@
   color: var(--text-soft);
 }
 
-/* Entries and chapter headings start hidden and fade up into place as they
+/* Entries start hidden and fade up into place as they
    arrive. Only once the script is running (it adds is-animated), so nothing
    stays invisible if it isn't. */
-.Timeline-track.is-animated .Timeline-row,
-.Timeline-track.is-animated .Timeline-card {
+.Timeline-track.is-animated .Timeline-row {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.Timeline-track.is-animated .Timeline-row.is-visible,
-.Timeline-track.is-animated .Timeline-card.is-visible {
+.Timeline-track.is-animated .Timeline-row.is-visible {
   opacity: 1;
   transform: none;
 }
 
 /* ---------- Gaps: the stretches of time between entries ---------- */
 
-/* Height is set in Timeline.js from how many years passed
-   (see timelineLayout.js) */
-.Timeline-gap {
+/* Each entry with the stretch after it. --span (from timelineLayout.js) is
+   the distance from its dot to the next entry's on the time scale. If an
+   entry's text is taller than that, the scale gives way and it grows. */
+.Timeline-items > li {
   position: relative;
-  padding: 70px 0;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--span, 0px);
 }
 
-/* Ruler ticks along the line, fading out at both ends of the gap */
-.Timeline-gap::before {
-  content: "";
+/* Keeps some space under an entry whose text is taller than its stretch */
+.Timeline-row:not(.is-bang) {
+  margin-bottom: 32px;
+}
+
+/* Ruler: from this entry's dot (the same offset as the dot's centre) to the
+   next one */
+.Timeline-ruler {
   position: absolute;
+  top: calc(0.55em + 4.5px);
+  left: 0;
+  right: 0;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* One tick per round year (or decade, millennium…) */
+.Timeline-tick {
+  position: absolute;
+  left: calc(var(--line-x) - 3px);
+  width: 7px;
+  height: 1px;
+  background: var(--line-dashed);
+}
+
+.Timeline-tick.is-major {
+  left: calc(var(--line-x) - 6px);
+  width: 13px;
+  background: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* The year, in the date column to the left of the line */
+.Timeline-tick-label {
+  position: absolute;
+  right: calc(100% + 10px);
   top: 0;
-  bottom: 0;
-  left: calc(var(--line-x) - 4px);
-  width: 9px;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--line-dashed) 0 1px,
-    transparent 1px 26px
-  );
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - 60px), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - 60px), transparent);
-}
-
-/* "↓ 54 years earlier". In a long gap it stays in the middle of the window
-   as you scroll, so there's always a reminder of how far you're travelling. */
-.Timeline-gap-label {
-  position: sticky;
-  top: 50vh;
-  z-index: 1;
-  width: fit-content;
-  margin-left: calc(var(--line-x) + 28px);
+  translate: 0 -50%;
   font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
-
-/* Small symbols drifting in the gap; each era has its own set.
-   Two movements: a slow bob (the animation, on transform) and a slide
-   against the page as you scroll (parallax, on translate). --gap-scroll is
-   how far the gap's centre is from the middle of the window, set while
-   scrolling; --parallax is each glyph's own share of that. */
-.Timeline-glyph {
-  position: absolute;
-  font-family: var(--font-mono);
+  font-size: 11px;
   line-height: 1;
   white-space: nowrap;
   color: var(--text-muted);
-  opacity: var(--glyph-opacity);
-  pointer-events: none;
-  user-select: none;
-  translate: 0 calc(var(--gap-scroll, 0) * var(--parallax, 0) * 1px);
-  animation: timeline-drift ease-in-out infinite alternate;
 }
 
-.Timeline-glyph.is-tinted {
+/* Where the ticks step up tenfold: a faint rule running right from the line,
+   fading out, labelled "1 tick = 1,000 years" just above it. It brightens
+   once it passes the reading line (is-lit, from useTimelineScroll). */
+.Timeline-scale {
+  position: absolute;
+  left: calc(var(--line-x) + 10px);
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--cyan) 45%, transparent),
+    transparent 70%
+  );
+  opacity: 0.55;
+  transition: opacity 0.5s ease;
+}
+
+.Timeline-scale.is-lit {
+  opacity: 1;
+}
+
+.Timeline-scale-label {
+  position: absolute;
+  left: 18px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--cyan);
 }
 
-@keyframes timeline-drift {
-  from {
-    transform: translateY(calc(var(--glyph-drift) * -1));
-    opacity: calc(var(--glyph-opacity) * 0.35);
-  }
-  to {
-    transform: translateY(var(--glyph-drift));
-    opacity: var(--glyph-opacity);
-  }
+/* Label under the rule instead, when an aside sits just above it */
+.Timeline-scale.is-below .Timeline-scale-label {
+  bottom: auto;
+  top: 6px;
+}
+
+/* ---------- Asides: lines that talk to you ---------- */
+
+/* Placed from the entry's dot (this box), each at --top, centred across the
+   line. The text sits on a pill in the page colour, so the line doesn't run
+   through it. */
+.Timeline-asides {
+  position: absolute;
+  top: calc(0.55em + 4.5px);
+  left: 0;
+  right: 0;
+  height: 0;
+}
+
+.Timeline-aside {
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.Timeline-aside-text {
+  max-width: min(34rem, 92%);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--bg);
+  text-align: center;
+}
+
+/* "No one you've ever met was alive yet." */
+.Timeline-aside.is-aside .Timeline-aside-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+/* "You've scrolled back 100 human lifetimes", like the scale markers */
+.Timeline-aside.is-comparison .Timeline-aside-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+/* Fade in as they arrive, like the entries */
+.Timeline-track.is-animated .Timeline-aside {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.Timeline-track.is-animated .Timeline-aside.is-visible {
+  opacity: 1;
+}
+
+/* ---------- Stretches of time ---------- */
+
+/* An entry that covers a stretch (the Industrial Revolution, say) has its dot
+   at the recent end, and the line thickens into a tinted band from there
+   down to where the stretch began (--length, from timelineLayout.js). Starts
+   at the same offset as the dot's centre. */
+.Timeline-stretch {
+  position: absolute;
+  top: calc(0.55em + 4.5px);
+  left: calc(var(--line-x) - 3px);
+  width: 7px;
+  height: var(--length);
+  border-radius: 4px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--cyan) 60%, transparent),
+    color-mix(in srgb, var(--cyan) 22%, transparent)
+  );
+  box-shadow: 0 0 16px color-mix(in srgb, var(--cyan) 20%, transparent);
+  pointer-events: none;
+}
+
+/* Cap across the line where the stretch began */
+.Timeline-stretch::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -5px;
+  width: 17px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cyan);
+}
+
+/* "1760 AD", in the date column beside the cap */
+.Timeline-stretch-start {
+  position: absolute;
+  bottom: 0;
+  right: calc(100% + 14px);
+  translate: 0 50%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--cyan);
+}
+
+/* Milestones: placed from the entry's dot (this box), each at --top */
+.Timeline-milestones {
+  position: absolute;
+  top: calc(0.55em + 4.5px);
+  left: 0;
+  right: 0;
+  height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.Timeline-milestone {
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  right: 0;
+  translate: 0 -50%;
+  padding-left: calc(var(--line-x) + 28px);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+/* A small dot on the band, lighting up as it passes the reading line
+   (is-lit, from useTimelineScroll) */
+.Timeline-milestone::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--line-x) - 3.5px);
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--cyan);
+  box-sizing: border-box;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.Timeline-milestone.is-lit::before {
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.Timeline-milestone-when {
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--cyan);
+}
+
+/* Fade in as they arrive, like the entries */
+.Timeline-track.is-animated .Timeline-milestone {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.Timeline-track.is-animated .Timeline-milestone.is-visible {
+  opacity: 1;
+}
+
+/* ---------- Objects: things from the past at their exact date ---------- */
+
+/* Placed from the entry's dot (this box), each at --top */
+.Timeline-objects {
+  position: absolute;
+  top: calc(0.55em + 4.5px);
+  left: 0;
+  right: 0;
+  height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A zero-height row across the track at the object's date. --size (from
+   timelineLayout.js) is its picture's size, different for each one; the card
+   is a little wider than the picture, for its caption. */
+.Timeline-object {
+  --object-img: var(--size, 150px);
+  --object-w: calc(var(--object-img) + 20px);
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  right: 0;
+  height: 0;
+}
+
+/* Picture, name and date, centred on the object's date at the right of the
+   track */
+/* Across its side at --x, from 0 (the outer edge) to 1 (as close to the line
+   as it goes, keeping 60px clear of it on the right and 150px on the left,
+   where the tick years are). Lifts a little on hover. */
+.Timeline-object-card {
+  position: absolute;
+  right: calc(var(--x, 0) * (100% - var(--line-x) - var(--object-w) - 60px));
+  /* Centred on its date, unless it had to move to stay clear of something */
+  top: var(--shift, 0px);
+  width: var(--object-w);
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transition: scale 0.35s ease;
+}
+
+.Timeline-object-card:hover {
+  scale: 1.06;
+}
+
+/* Empty frame until an image is added */
+.Timeline-object-image {
+  width: var(--object-img);
+  height: var(--object-img);
+  margin-bottom: 4px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--line-dashed);
+  border-radius: 10px;
+}
+
+/* No frame once there's a picture in it */
+.Timeline-object-image:has(img) {
+  border: none;
+}
+
+/* An entry's or milestone's own picture has no caption, so its card is just
+   the picture */
+.Timeline-object.is-bare {
+  --object-w: var(--object-img);
+}
+
+/* The file name a missing picture is waiting for, in its empty frame */
+.Timeline-object-image:has(.Timeline-object-file) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.Timeline-object-file {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+}
+
+.Timeline-object-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Lifts it off the page a little, like a sticker */
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.35));
+}
+
+.Timeline-object-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.Timeline-object-when {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Fade in as they arrive, like the entries */
+.Timeline-track.is-animated .Timeline-object {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.Timeline-track.is-animated .Timeline-object.is-visible {
+  opacity: 1;
 }
 
 /* ---------- The Big Bang: where the line ends ---------- */
@@ -251,7 +653,7 @@
 }
 
 /* A zero-size anchor on the dot; the glow and rays are centred on it. Small
-   and faint until the entry reaches the middle of the window, then it bursts. */
+   and faint until the entry reaches the reading line, then it bursts. */
 .Timeline-bang {
   position: absolute;
   left: var(--line-x);
@@ -325,41 +727,196 @@
 
 /* ---------- The void and the egg ---------- */
 
-/* Past the beginning of time: a tall, empty, dark stretch (the page
-   background fades to black here) with the egg alone near the bottom */
+/* Past the beginning of time: the timeline's background fades to black here, and
+   a few lines arrive one at a time, most of a screen apart, so the scroll
+   slows down. The question sits closer to the egg, which answers it. */
 .Timeline-void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  min-height: 150vh;
-  padding-bottom: 32vh;
-  box-sizing: border-box;
+  padding: 70vh 16px 45vh;
+  text-align: center;
+}
+
+.Timeline-ending-after {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.Timeline-ending-line {
+  max-width: 34rem;
+  margin: 70vh 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.Timeline-void > .Timeline-ending-line:first-child {
+  margin-top: 0;
+}
+
+/* "So what is the universe, really?": upright and brighter, as the egg's
+   introduction */
+.Timeline-ending-line.is-question {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.Timeline-ending-line.Timeline-egg-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22vh;
+  font-style: normal;
+}
+
+/* The last line, the one that brings it back to you */
+.Timeline-ending-after > .Timeline-ending-line:nth-last-child(2) {
+  color: var(--text);
+}
+
+/* The way home, less than a screen after the last line */
+.Timeline-ending-after > .Timeline-ending-line:last-child {
+  margin-top: 30vh;
+  font-style: normal;
+}
+
+/* Fade and rise in as they arrive (is-visible, from useTimelineScroll). Only
+   once the script is running (it adds is-animated), so nothing stays hidden
+   if it isn't. */
+.Timeline.is-animated .Timeline-ending-line {
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 1.4s ease, translate 1.4s ease;
+}
+
+.Timeline.is-animated .Timeline-ending-line.is-visible {
+  opacity: 1;
+  translate: none;
 }
 
 .Timeline-egg {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  width: 96px;
+  gap: 40px;
   text-decoration: none;
 }
 
-.Timeline-egg-shape {
-  width: 52px;
-  height: 68px;
-  /* Narrower at the top, rounder at the bottom */
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(circle at 35% 30%, #fffdf5, #e9e2cf 60%, #c9c0a8);
-  box-shadow: 0 0 28px rgb(255 253 245 / 0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+/* The egg and the light around it. Isolated, so the rays (z-index -1) sit
+   behind the egg but still in front of the page. */
+.Timeline-egg-art {
+  /* The same proportions as the egg in egg.png */
+  --egg-w: 119px;
+  --egg-h: 138px;
+  --egg-glow: #2f5bff;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: var(--egg-w);
+  height: var(--egg-h);
+  transition: scale 0.4s ease;
 }
 
-.Timeline-egg:hover .Timeline-egg-shape,
-.Timeline-egg:focus-visible .Timeline-egg-shape {
-  transform: rotate(-8deg) scale(1.08);
-  box-shadow: 0 0 44px rgb(255 253 245 / 0.55);
+/* Rays: two rings of soft blue spikes of different lengths and spacing,
+   blurred, so the burst looks uneven, turning very slowly in opposite
+   directions */
+.Timeline-egg-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  translate: -50% -50%;
+}
+
+.Timeline-egg-rays,
+.Timeline-egg-rays::before,
+.Timeline-egg-rays::after {
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+}
+
+.Timeline-egg-rays::before,
+.Timeline-egg-rays::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  filter: blur(7px);
+}
+
+/* Long, sparse spikes */
+.Timeline-egg-rays::before {
+  background: repeating-conic-gradient(
+    from 4deg,
+    rgb(47 91 255 / 0.55) 0deg 4deg,
+    transparent 7deg 29deg,
+    rgb(47 91 255 / 0.4) 31deg 33deg,
+    transparent 36deg 52deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 22%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 22%, transparent 100%);
+  animation: egg-rays 160s linear infinite;
+}
+
+/* Shorter, denser spikes, with the halo close around the egg */
+.Timeline-egg-rays::after {
+  background:
+    radial-gradient(closest-side, rgb(47 91 255 / 0.75) 30%, rgb(47 91 255 / 0.25) 48%, transparent 70%),
+    repeating-conic-gradient(
+      from 13deg,
+      rgb(70 110 255 / 0.5) 0deg 3deg,
+      transparent 6deg 17deg
+    );
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 72%);
+  animation: egg-rays 220s linear infinite reverse;
+}
+
+@keyframes egg-rays {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* egg.png (433 × 576) has empty space around the egg, which runs from
+   x 94 to 344 and y 161 to 452. Scaled and shifted so that egg exactly
+   fills the box. */
+.Timeline-egg-image {
+  position: absolute;
+  left: calc(var(--egg-w) * -94 / 251);
+  top: calc(var(--egg-h) * -161 / 292);
+  width: calc(var(--egg-w) * 433 / 251);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  /* The glow, cast by the picture itself, so it follows the egg's outline
+     exactly: a white edge, then pale blue, then deep blue spreading out */
+  filter:
+    drop-shadow(0 0 3px #fff)
+    drop-shadow(0 0 10px #8fb0ff)
+    drop-shadow(0 0 24px var(--egg-glow))
+    drop-shadow(0 0 48px rgb(47 91 255 / 0.7));
+  transition: filter 0.4s ease;
+}
+
+.Timeline-egg:hover .Timeline-egg-art,
+.Timeline-egg:focus-visible .Timeline-egg-art {
+  scale: 1.06;
+}
+
+.Timeline-egg:hover .Timeline-egg-image,
+.Timeline-egg:focus-visible .Timeline-egg-image {
+  filter:
+    drop-shadow(0 0 5px #fff)
+    drop-shadow(0 0 16px #a8c2ff)
+    drop-shadow(0 0 36px var(--egg-glow))
+    drop-shadow(0 0 70px rgb(47 91 255 / 0.8));
 }
 
 .Timeline-egg-label {
@@ -372,6 +929,78 @@
 
 .Timeline-egg:hover .Timeline-egg-label {
   color: var(--text);
+}
+
+/* "A short story by Andy Weir" */
+.Timeline-egg-credit {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* "↑ Back to now" at the very end: rides back up the whole timeline
+   (rideToNow.js) */
+.Timeline-ride {
+  padding: 14px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.Timeline-ride:hover,
+.Timeline-ride:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- The Egg, played over the page (EggVideo.js) ---------- */
+
+.Timeline-video {
+  width: min(960px, 92vw);
+  max-width: none;
+  padding: 0;
+  border: none;
+  overflow: visible;
+  background: transparent;
+}
+
+.Timeline-video::backdrop {
+  background: rgb(0 0 0 / 0.88);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.Timeline-video-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 12px;
+  background: #000;
+}
+
+/* Above the video's top right corner */
+.Timeline-video-close {
+  display: block;
+  margin: 0 0 10px auto;
+  padding: 6px 2px;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #cfd6d8;
+  cursor: pointer;
+}
+
+.Timeline-video-close:hover,
+.Timeline-video-close:focus-visible {
+  color: #fff;
 }
 
 /* ---------- Stars ---------- */
@@ -408,7 +1037,7 @@
 
 /* ---------- Fixed controls (TimelineHud.js) ---------- */
 
-/* Shown only while the middle of the window is inside the timeline
+/* Shown only while the reading line is inside the timeline
    (is-active) */
 .Timeline-readout,
 .Timeline-progress,
@@ -427,7 +1056,6 @@
   visibility: visible;
 }
 
-.Timeline-readout,
 .Timeline-top {
   bottom: 24px;
   border: 1px solid var(--line-strong);
@@ -438,31 +1066,36 @@
   font-family: var(--font-mono);
 }
 
-/* "You are here": the moment in time at the middle of the window */
+/* A dashed line right across the lower part of the window, where the moment
+   is measured (and where entries' dots light up), with that moment in bold
+   capitals just above it: "1987", "3800 BC", "40 MILLION YEARS AGO".
+   top matches READ_LINE in useTimelineScroll.js. */
 .Timeline-readout {
-  left: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 10px 14px;
+  left: 0;
+  right: 0;
+  top: 78%;
+  height: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--text-muted) 55%, transparent);
   pointer-events: none;
 }
 
-.Timeline-readout-label {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
 .Timeline-readout-value {
-  min-height: 1.4em;
-  font-size: 15px;
-  line-height: 1.4;
-  /* Digits all the same width, so the box doesn't jitter as it counts */
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.6vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  /* Digits all the same width, so the text doesn't jitter as it counts */
   font-variant-numeric: tabular-nums;
   color: var(--text);
+  /* Stays readable where it passes over an entry */
+  text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg);
 }
 
 .Timeline-top {
@@ -550,6 +1183,49 @@
   width: 5px;
 }
 
+/* ---------- Entries on the left (wide screens only) ---------- */
+
+/* Mirror image of an entry on the right: the text on the left of the line,
+   right-aligned towards it, and the date on the right. Its milestones go on
+   the left with it; its stretch's start year and the pictures after it go on
+   the right. (By default, for entries on the right, pictures go on the left.) */
+@media (min-width: 641px) {
+  li.is-left > .Timeline-row {
+    grid-template-areas: "what . when";
+  }
+
+  li.is-left > .Timeline-row .Timeline-when {
+    text-align: left;
+  }
+
+  li.is-left > .Timeline-row .Timeline-what {
+    text-align: right;
+  }
+
+  li.is-left > .Timeline-row .Timeline-detail {
+    margin-left: auto;
+  }
+
+  li.is-left .Timeline-milestone {
+    padding-left: 0;
+    padding-right: calc(100% - var(--line-x) + 28px);
+    text-align: right;
+  }
+
+  li.is-left .Timeline-stretch-start {
+    right: auto;
+    left: calc(100% + 14px);
+  }
+
+  /* Pictures after an entry on the right go on the left */
+  /* The entry's own <li> (each object is an <li> too, so plain
+     li:not(.is-left) would match every object and put them all on the left) */
+  .Timeline-items > li:not(.is-left) .Timeline-object-card {
+    right: auto;
+    left: calc(var(--x, 0) * (var(--line-x) - var(--object-w) - 150px));
+  }
+}
+
 /* ---------- Narrow screens ---------- */
 
 /* The date sits above its event, with the line on the left */
@@ -558,25 +1234,62 @@
     --line-x: 4px;
   }
 
-  .Timeline-row,
-  .Timeline-card {
+  .Timeline-row {
     display: flex;
     flex-direction: column;
     gap: 4px;
     padding-left: 32px;
   }
 
-  .Timeline-when,
-  .Timeline-card-number {
+  .Timeline-when {
     text-align: left;
   }
 
-  .Timeline-card::before {
-    top: calc(24px + 0.3em);
+  /* No room left of the line: the start year goes to its right */
+  .Timeline-stretch-start {
+    right: auto;
+    left: calc(100% + 10px);
   }
 
-  .Timeline-gap-label {
-    margin-left: 32px;
+  /* Milestones stack in a list under the entry instead of sitting on the
+     scale, since the entry's text wraps onto more lines here */
+  .Timeline-milestones {
+    position: static;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .Timeline-milestone {
+    position: relative;
+    top: auto;
+    translate: none;
+    padding-left: 32px;
+  }
+
+  .Timeline-milestone::before {
+    top: 0.7em;
+  }
+
+  /* Smaller objects, so they take less room from the entries' text */
+  .Timeline-object {
+    --object-img: calc(var(--size, 150px) * 0.55);
+  }
+
+  /* Kept to the right edge */
+  .Timeline-object-card {
+    right: 0;
+  }
+
+  .Timeline-object-name {
+    font-size: 12px;
+  }
+
+  /* No room left of the line for the tick years */
+  .Timeline-tick-label {
+    display: none;
   }
 
   /* No room for era names beside the content */
@@ -592,13 +1305,8 @@
     height: 32px;
   }
 
-  .Timeline-readout,
   .Timeline-top {
     bottom: 14px;
-  }
-
-  .Timeline-readout {
-    left: 14px;
   }
 
   .Timeline-top {
@@ -609,24 +1317,32 @@
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .Timeline-egg-shape,
+  .Timeline-egg-image,
+  .Timeline-egg-art,
   .Timeline-bang {
     transition: none;
   }
 
-  .Timeline-glyph,
+  .Timeline-egg-rays::before,
+  .Timeline-egg-rays::after {
+    animation: none;
+  }
+
   .Timeline-bang::before,
   .Timeline-bang::after {
     animation: none;
   }
 
-  /* No parallax, and entries appear in place instead of sliding up */
-  .Timeline-glyph {
+  .Timeline-object-card {
+    transition: none;
+  }
+
+  /* Entries and the ending's lines appear in place instead of sliding up */
+  .Timeline.is-animated .Timeline-ending-line {
     translate: none;
   }
 
-  .Timeline-track.is-animated .Timeline-row,
-  .Timeline-track.is-animated .Timeline-card {
+  .Timeline-track.is-animated .Timeline-row {
     transform: none;
     transition: opacity 0.4s ease;
   }

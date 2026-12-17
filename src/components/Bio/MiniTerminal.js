@@ -22,11 +22,16 @@ const BASE_TILT_X = 0.005;
 const MONITOR_CORNER_SLICES = Array.from({ length: 16 }, (_, i) => i + 1);
 
 // The 3D monitor: screen with the ASCII logo, case, and stand. Tilts towards
-// the pointer and plays a boot sequence on first load.
-const MiniTerminal = () => {
+// the pointer and plays a boot sequence on first load. While `facing`, it
+// turns to face you square on instead (so v1 can be shown on its screen and
+// zoomed into, see V1Screen.js), and turns back afterwards.
+const MiniTerminal = ({ facing = false }) => {
   const perspectiveRef = useRef(null);
   const bodyRef = useRef(null);
   const terminalContentRef = useRef(null);
+  // Read by the tilt loop on every frame, without restarting it
+  const facingRef = useRef(facing);
+  facingRef.current = facing;
 
   // Boot sequence on first load: a short pause with a blank screen, then the
   // scanlines flicker on, then the ASCII logo types out.
@@ -78,9 +83,12 @@ const MiniTerminal = () => {
     let currentX = targetX;
     let currentY = targetY;
     let frameId;
+    // The resting angle, eased to 0 while facing you
+    let baseY = BASE_TILT_Y;
+    let baseX = BASE_TILT_X;
 
     const applyTilt = (rotateY, rotateX) => {
-      card.style.transform = `rotateY(${BASE_TILT_Y + rotateY}turn) rotateX(${BASE_TILT_X + rotateX}turn)`;
+      card.style.transform = `rotateY(${baseY + rotateY}turn) rotateX(${baseX + rotateX}turn)`;
     };
 
     const handleMouseMove = (e) => {
@@ -95,8 +103,12 @@ const MiniTerminal = () => {
     };
 
     const updateTilt = () => {
-      currentX += (targetX - currentX) * 0.1;
-      currentY += (targetY - currentY) * 0.1;
+      const facing = facingRef.current;
+      // Facing you: no resting angle, and the pointer is ignored
+      baseY += ((facing ? 0 : BASE_TILT_Y) - baseY) * 0.1;
+      baseX += ((facing ? 0 : BASE_TILT_X) - baseX) * 0.1;
+      currentX += ((facing ? bounds.width / 2 : targetX) - currentX) * 0.1;
+      currentY += ((facing ? bounds.height / 2 : targetY) - currentY) * 0.1;
 
       const rotateY = (currentX / bounds.width - 0.5) * tiltMultiplier;
       const rotateX = -(currentY / bounds.height - 0.5) * tiltMultiplier;
@@ -125,7 +137,14 @@ const MiniTerminal = () => {
           behind it, and its stand */}
       <div className="mini-terminal-body" ref={bodyRef}>
         <div className="monitor" aria-hidden="true">
-          <div className="monitor-face monitor-front" />
+          {/* Front shell: the bezel around the screen, with a deep chin */}
+          <div className="monitor-face monitor-front">
+            <span className="monitor-badge">
+              <span className="monitor-badge-globe" />
+              ioav
+            </span>
+            <span className="monitor-power" />
+          </div>
           <div className="monitor-face monitor-back" />
           <div className="monitor-face monitor-left" />
           <div className="monitor-face monitor-right" />
@@ -136,10 +155,30 @@ const MiniTerminal = () => {
               <div key={i} style={{ "--i": i }} />
             ))}
           </div>
+          {/* The narrower housing for the picture tube, behind the shell */}
+          <div className="monitor-rear">
+            <div className="monitor-face monitor-rear-back" />
+            <div className="monitor-face monitor-rear-left" />
+            <div className="monitor-face monitor-rear-right" />
+            <div className="monitor-face monitor-rear-top" />
+          </div>
         </div>
         <div className="monitor-stand" aria-hidden="true">
-          <div className="monitor-neck" />
-          <div className="monitor-base" />
+          <div className="monitor-face monitor-neck" />
+          <div className="monitor-face monitor-base" />
+        </div>
+        {/* Desktop computer case the monitor sits on */}
+        <div className="pc-case" aria-hidden="true">
+          <div className="monitor-face pc-front">
+            <span className="pc-vent" />
+            <span className="pc-bay pc-bay-cd" />
+            <span className="pc-bay pc-bay-floppy" />
+            <span className="pc-power" />
+            <span className="pc-led" />
+          </div>
+          <div className="monitor-face pc-top" />
+          <div className="monitor-face pc-left" />
+          <div className="monitor-face pc-right" />
         </div>
         <div className={`mini-terminal is-${bootPhase}`}>
           <div className="screen-overlay">

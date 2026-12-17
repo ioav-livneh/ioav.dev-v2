@@ -81,14 +81,6 @@ a:hover {
   gap: 8px;
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
 .section-title {
   font-family: var(--font-display);
   font-weight: 600;

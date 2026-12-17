@@ -1,0 +1,97 @@
+/* v1 on the monitor's screen, then filling the window (V1Screen.js). Above
+   everything, including the navbar (z-index 10). */
+
+/* The screen. V1Screen.js places it over the monitor's screen and scales it
+   with the page while zooming; is-open is the plain full-window state. Hidden
+   until placed, and v1 can't be clicked until it's open. Kept inside the
+   window even while hidden: v1 focuses its prompt as soon as it loads, and
+   anywhere else the browser would scroll the page to show it. */
+.V1Screen-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #000;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.V1Screen-frame.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* What's on the glass. Switches on and off like a CRT (POWER_ON and
+   POWER_OFF in V1Screen.js); its colour fills around v1 on the screen, which
+   is a different shape from the window. v1's dark theme background. */
+.V1Screen-picture {
+  position: absolute;
+  inset: 0;
+  background: #0f111a;
+}
+
+/* v1, laid out at the window's size from the moment it loads, shrunk to fit
+   on the screen (inline styles from V1Screen.js), then at its natural size
+   once open */
+.V1Screen-iframe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  border: 0;
+}
+
+.V1Screen-frame.is-open .V1Screen-iframe {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+/* Power off, top right, clear of v1's centred banner */
+.V1Screen-off {
+  position: fixed;
+  z-index: 1001;
+  top: 28px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  box-sizing: border-box;
+  color: #eeffff;
+  background: rgb(15 17 26 / 0.75);
+  border: 1.5px solid rgb(238 255 255 / 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  animation: V1Screen-off-in 0.3s ease both;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.V1Screen-off:hover,
+.V1Screen-off:focus-visible {
+  color: #0f111a;
+  background: #eeffff;
+}
+
+.V1Screen-off-icon {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes V1Screen-off-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .V1Screen-off {
+    animation: none;
+  }
+}

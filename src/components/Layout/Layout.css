@@ -27,9 +27,7 @@
    (The pointer coordinates are viewport-relative too.) */
 #blob {
   background-color: white;
-  /* --blob-size and --blob-opacity are set by the Now page's timeline, which
-     shrinks and dims the glow as you scroll back in time */
-  height: calc(34vmax * var(--blob-size, 1));
+  height: 34vmax;
   aspect-ratio: 1;
   position: fixed;
   left: 50%;
@@ -38,7 +36,16 @@
   border-radius: 50%;
   background: linear-gradient(to right, var(--cyan), var(--accent));
   animation: rotate 20s infinite;
-  opacity: var(--blob-opacity, 0.5);
+  opacity: 0.5;
+}
+
+/* While zooming into the monitor (V1Screen.js) the page is scaled, which
+   makes it a stacking context of its own. Lifting that above #blur (z-index 2)
+   keeps the page sharp, the way its sections (z-index 3) usually sit. */
+.Layout-page.is-zooming {
+  position: relative;
+  z-index: 3;
+  will-change: transform;
 }
 
 #blur {

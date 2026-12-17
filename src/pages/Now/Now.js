@@ -14,7 +14,6 @@ const Now = () => {
   return (
     <div className="Now">
       <header className="Now-intro">
-        <p className="eyebrow">Now</p>
         <h1 className="Now-title">What I’m up to these days.</h1>
       </header>
       <div className="Now-columns">

@@ -2,17 +2,28 @@ import { useEffect, useState } from "react";
 import { formatMoment, momentBetween } from "./timelineLayout";
 
 // Everything on the timeline that reacts to scrolling, driven by one
-// measurement per frame of where the middle of the window is:
+// measurement per frame of where the reading line is (the dashed line across
+// the window, READ_LINE of the way down):
 //   - the "you are here" readout counting back through time
-//   - the page getting darker (and the glow smaller) the deeper you go
+//   - the timeline's background getting darker the deeper you go, and the
+//     stars coming out before the Earth formed
 //   - entries fading in as they arrive, and their dots lighting up
 //   - the era progress bar, and when the "back to now" button shows
-//   - glyphs sliding against the page (parallax)
+//   - milestones, scale markers, objects and asides fading in and lighting up
 // Most of it is written straight to the DOM and to CSS variables rather than
 // through React state, so scrolling doesn't re-render the component.
 
-const DOT_OFFSET = 14; // px from the top of a row to the centre of its dot
+export const DOT_OFFSET = 14; // px from the top of a row to the centre of its dot
 const REVEAL_AT = 0.86; // entries appear once they're this far up the window
+// How far down the window (0–1) the dashed reading line sits. The moment it
+// shows is measured here and entries' dots light up as they pass it. Keep in
+// sync with .Timeline-readout's top in Timeline.css.
+export const READ_LINE = 0.78;
+
+// Stars only come out before the Earth formed: from 4.5 billion years ago,
+// reaching full brightness a billion years further back
+const STARS_FROM = 4.5e9;
+const STARS_FADE = 1e9;
 
 // Page background at each depth (0 = today, 1 = the Big Bang)
 const BG_STOPS = [
@@ -34,11 +45,12 @@ function colorAt(depth) {
   return from.map((channel, c) => Math.round(channel + (to[c] - channel) * t));
 }
 
-// The variables set on <html> while the timeline is on screen. Layout.css and
-// Timeline.css read them; they're removed when you leave the page.
-const ROOT_VARS = ["--bg", "--blob-size", "--blob-opacity", "--star-opacity"];
+// The variables set on the timeline's <section> as you scroll: its own
+// background colour (--bg, so everything inside drawn in the page colour
+// matches it) and the stars. The rest of the page keeps the site's usual colours.
+const SECTION_VARS = ["--bg", "--star-opacity"];
 
-// Returns { active, deep, era }: whether the middle of the window is inside
+// Returns { active, deep, era }: whether the reading line is inside
 // the timeline, whether it's far enough down to offer a way back, and the
 // index of the era it's in.
 export function useTimelineScroll(sectionRef) {
@@ -46,19 +58,29 @@ export function useTimelineScroll(sectionRef) {
 
   useEffect(() => {
     const section = sectionRef.current;
-    const root = document.documentElement;
     const track = section.querySelector(".Timeline-track");
     const rows = [...section.querySelectorAll(".Timeline-row")];
     const yearsAgo = rows.map((row) => Number(row.dataset.ago));
-    const cards = [...section.querySelectorAll(".Timeline-card")];
-    const gaps = [...section.querySelectorAll(".Timeline-gap")];
+    // Milestones in a stretch, objects and asides in a gap, and the ending's
+    // lines: all fade in (and light up) at their own position
+    const milestones = [
+      ...section.querySelectorAll(
+        ".Timeline-milestone, .Timeline-object, .Timeline-aside, .Timeline-ending-line",
+      ),
+    ];
+    const scaleMarkers = [...section.querySelectorAll(".Timeline-scale")];
+    // Each era starts at its first entry (its index in rows)
+    const eraStarts = [...section.querySelectorAll(".Timeline-era")].map((era) =>
+      rows.indexOf(era.querySelector(".Timeline-row")),
+    );
     const fills = [...section.querySelectorAll(".Timeline-progress-fill")];
     const readout = section.querySelector(".Timeline-readout-value");
-    const theVoid = section.querySelector(".Timeline-void");
+    const endingAfter = section.querySelector(".Timeline-ending-after");
     const lastWhen = rows[rows.length - 1].querySelector(".Timeline-when").textContent;
 
     // From here on, entries start hidden and are revealed by scrolling
     track.classList.add("is-animated");
+    section.classList.add("is-animated");
 
     // Skip DOM writes whose value hasn't changed since the last frame
     const written = new Map();
@@ -67,28 +89,63 @@ export function useTimelineScroll(sectionRef) {
       written.set(key, value);
       apply(value);
     };
-    const setRootVar = (name, value) =>
-      write(name, value, (v) => root.style.setProperty(name, v));
+    const setSectionVar = (name, value) =>
+      write(name, value, (v) => section.style.setProperty(name, v));
+
+    // The beam of light (.Timeline-light): from the top of the track down to
+    // the Big Bang's dot, with its point on the line there. Its top corners
+    // are the window's edges. Measured from offsets, which (unlike
+    // getBoundingClientRect) ignore the rows' slide-in transform. Only the
+    // layout changes it, not scrolling.
+    const light = section.querySelector(".Timeline-light");
+    const apexShapes = [...light.querySelectorAll("[data-apex]")];
+    const bangRow = rows[rows.length - 1];
+    const sizeLight = () => {
+      const height = bangRow.parentElement.offsetTop + bangRow.offsetTop + DOT_OFFSET;
+      const trackWidth = track.offsetWidth;
+      const lineVar = getComputedStyle(track).getPropertyValue("--line-x").trim();
+      const lineX = lineVar.endsWith("%")
+        ? (trackWidth * parseFloat(lineVar)) / 100
+        : parseFloat(lineVar);
+      // The beam is the window's width, centred on the track. Where the line
+      // is across it, in the SVG's 0–100 units.
+      const width = light.getBoundingClientRect().width;
+      const apex = (((lineX + (width - trackWidth) / 2) / width) * 100).toFixed(3);
+      light.style.setProperty("--light-height", `${height}px`);
+      apexShapes.forEach((shape) => {
+        if (shape.tagName === "polygon") {
+          shape.setAttribute("points", `0,0 100,0 ${apex},100`);
+        } else {
+          shape.setAttribute("x2", apex);
+        }
+      });
+    };
+    sizeLight();
+    const resizeObserver = new ResizeObserver(sizeLight);
+    resizeObserver.observe(track);
 
     let frame = null;
     const update = () => {
       frame = null;
       const viewport = window.innerHeight;
-      const middle = viewport / 2;
+      const reading = viewport * READ_LINE;
 
       // 1. Measure everything first…
       const rowTops = rows.map((row) => row.getBoundingClientRect().top + DOT_OFFSET);
-      const cardTops = cards.map((card) => card.getBoundingClientRect().top);
-      const gapRects = gaps.map((gap) => gap.getBoundingClientRect());
-      const voidRect = theVoid.getBoundingClientRect();
+      const scaleTops = scaleMarkers.map((marker) => marker.getBoundingClientRect().top);
+      const milestoneDots = milestones.map((milestone) => {
+        const rect = milestone.getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      });
+      const endingAfterTop = endingAfter.getBoundingClientRect().top;
       const first = rowTops[0];
       const last = rowTops[rowTops.length - 1];
 
       // 2. …then write.
-      // How deep into time the middle of the window is (0–1), and how far
+      // How deep into time the reading line is (0–1), and how far
       // into the darkness after the Big Bang (0–1)
-      const depth = clamp01((middle - first) / (last - first));
-      const beyond = clamp01((middle - last) / (viewport * 0.9));
+      const depth = clamp01((reading - first) / (last - first));
+      const beyond = clamp01((reading - last) / (viewport * 0.9));
       const quantisedDepth = Math.round(depth * 250) / 250;
       const quantisedBeyond = Math.round(beyond * 50) / 50;
 
@@ -96,69 +153,72 @@ export function useTimelineScroll(sectionRef) {
       const [r, g, b] = colorAt(quantisedDepth).map((channel) =>
         Math.round(channel * (1 - quantisedBeyond)),
       );
-      setRootVar("--bg", `rgb(${r} ${g} ${b})`);
-      // The glow shrinks and dims with depth, and is gone in the darkness
-      setRootVar("--blob-size", (1 - 0.65 * quantisedDepth).toFixed(3));
-      setRootVar(
-        "--blob-opacity",
-        ((0.5 - 0.42 * quantisedDepth) * (1 - quantisedBeyond)).toFixed(3),
-      );
-      // Stars come out from human history onwards, and thin out again at the end
-      setRootVar(
-        "--star-opacity",
-        (clamp01((quantisedDepth - 0.15) / 0.6) * (1 - 0.85 * quantisedBeyond)).toFixed(3),
-      );
+      setSectionVar("--bg", `rgb(${r} ${g} ${b})`);
 
-      // Entries fade in as they arrive; dots light up once they pass the middle
+      // The moment in time at the reading line (years ago), from the entry
+      // just above it and how far it is towards the next one
+      let current = -1;
+      while (current < rows.length - 1 && rowTops[current + 1] <= reading) current++;
+      const progress =
+        current >= 0 && current < rows.length - 1
+          ? (reading - rowTops[current]) / (rowTops[current + 1] - rowTops[current])
+          : 0;
+      const ago =
+        current < 0
+          ? 0
+          : current === rows.length - 1
+            ? yearsAgo[current]
+            : momentBetween(yearsAgo[current], yearsAgo[current + 1], progress);
+
+      // No stars while there's an Earth to stand on. They come out once you
+      // pass 4.5 billion years ago, before it formed, brightening over the next
+      // billion years, and thin out again in the darkness at the end.
+      const starsIn = Math.round(clamp01((ago - STARS_FROM) / STARS_FADE) * 100) / 100;
+      setSectionVar("--star-opacity", (starsIn * (1 - 0.85 * quantisedBeyond)).toFixed(3));
+
+      // Entries fade in as they arrive; dots light up once they pass the reading line
       rows.forEach((row, i) => {
         if (rowTops[i] < viewport * REVEAL_AT) row.classList.add("is-visible");
-        row.classList.toggle("is-lit", rowTops[i] <= middle);
+        row.classList.toggle("is-lit", rowTops[i] <= reading);
       });
-      cards.forEach((card, i) => {
-        if (cardTops[i] < viewport * REVEAL_AT) card.classList.add("is-visible");
+      // Scale markers brighten as you pass them, at the moment the ticks step up
+      scaleMarkers.forEach((marker, i) => {
+        marker.classList.toggle("is-lit", scaleTops[i] <= reading);
+      });
+      // Milestones inside a stretch do the same, measured at their own dot
+      milestones.forEach((milestone, i) => {
+        if (milestoneDots[i] < viewport * REVEAL_AT) milestone.classList.add("is-visible");
+        milestone.classList.toggle("is-lit", milestoneDots[i] <= reading);
       });
 
-      // Readout: the moment in time at the middle of the window
-      let current = -1;
-      while (current < rows.length - 1 && rowTops[current + 1] <= middle) current++;
+      // Readout: the moment in time at the reading line
       let moment = "";
       if (current === rows.length - 1) {
         // On the last entry, show its own date rather than a rounded one
         moment = beyond > 0.15 ? "Before time" : lastWhen;
       } else if (current >= 0) {
-        const progress =
-          (middle - rowTops[current]) / (rowTops[current + 1] - rowTops[current]);
-        moment = formatMoment(
-          momentBetween(yearsAgo[current], yearsAgo[current + 1], progress),
-        );
+        moment = formatMoment(ago);
       }
       write("readout", moment, (text) => {
         readout.textContent = text;
       });
 
-      // Progress bar: how much of each era is above the middle of the window
+      // Progress bar: how much of each era is above the reading line
       let era = 0;
-      fills.forEach((fill, i) => {
-        const start = cardTops[i];
-        const end = i < cardTops.length - 1 ? cardTops[i + 1] : last;
-        if (start <= middle) era = i;
-        write(`fill-${i}`, clamp01((middle - start) / (end - start)).toFixed(3), (v) =>
-          fill.style.setProperty("--fill", v),
-        );
-      });
-
-      // Parallax: tell each gap on screen how far its centre is from the
-      // middle of the window; its glyphs offset themselves from that
-      gaps.forEach((gap, i) => {
-        const rect = gapRects[i];
-        if (rect.bottom < -200 || rect.top > viewport + 200) return;
-        const offset = Math.round(middle - (rect.top + rect.height / 2));
-        write(`gap-${i}`, offset, (v) => gap.style.setProperty("--gap-scroll", v));
+      eraStarts.forEach((startRow, i) => {
+        const start = rowTops[startRow];
+        const end = i < eraStarts.length - 1 ? rowTops[eraStarts[i + 1]] : last;
+        if (start <= reading) era = i;
+        // An era with a single entry (the Big Bang) is full once you reach it
+        const fill = end > start ? clamp01((reading - start) / (end - start)) : Number(start <= reading);
+        write(`fill-${i}`, fill.toFixed(3), (v) => fills[i].style.setProperty("--fill", v));
       });
 
       const next = {
-        active: first <= middle && voidRect.bottom > viewport * 0.25,
-        deep: cardTops.length > 1 && cardTops[1] <= middle,
+        // On from the first entry until the closing lines arrive, where the
+        // page's own "Back to now" button takes over
+        active: first <= reading && endingAfterTop > viewport * REVEAL_AT,
+        deep: eraStarts.length > 1 && rowTops[eraStarts[1]] <= reading,
         era,
       };
       setHud((previous) =>
@@ -182,8 +242,8 @@ export function useTimelineScroll(sectionRef) {
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
       cancelAnimationFrame(frame);
-      // Hand the page back as it was for the rest of the site
-      ROOT_VARS.forEach((name) => root.style.removeProperty(name));
+      resizeObserver.disconnect();
+      SECTION_VARS.forEach((name) => section.style.removeProperty(name));
     };
   }, [sectionRef]);
 

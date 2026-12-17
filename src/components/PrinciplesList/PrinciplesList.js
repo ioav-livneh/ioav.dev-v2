@@ -11,33 +11,39 @@ const PrinciplesList = () => (
         <span className="PrinciplesList-number" aria-hidden="true">
           01
         </span>
-        <h3>Be a mental marathoner.</h3>
+        <h3>Be a centaur.</h3>
         <p className="PrinciplesList-body">
-          Cars made running 42 km unnecessary, yet people still run marathons
-          because the effort is the point. AI is doing the same to thinking, and
-          I want to be one of the people who keeps doing it anyway. Whether I’m
-          writing or coding, I use AI for hints and sparring, not for handing me
-          conclusions.
+          In chess, "centaurs" are human-computer combo teams where the computer
+          handles tactics while the human handles strategy. That's how I work
+          with AI. It writes most of my code and critiques my drafts, but I
+          decide what to build, which advice to take, and what I believe.
         </p>
         <p className="PrinciplesList-source">
-          Term from David Brooks,{" "}
-          <a href="#">“The People Who Will Thrive in the AI Age”</a>.
+          Inspired by Ethan Mollick's{" "}
+          <a href="#">
+            <em>Co-Intelligence</em>
+          </a>
+          .
         </p>
       </li>
       <li>
         <span className="PrinciplesList-number" aria-hidden="true">
           02
         </span>
-        <h3>Have a bias toward action.</h3>
+        <h3>Go wide.</h3>
         <p className="PrinciplesList-body">
-          I’d rather ship something rough and let the real world show me what’s
-          wrong than polish it in my head forever. Trying lots of things
-          increases my surface area for luck. Most experiments fail; that’s the
-          point. It’s also why I work in public: writing on{" "}
-          <a href="https://ioav.blog">my blog</a> keeps me accountable.
+          I used to think having many interests was a problem. Now I think it's
+          a strength. I've been an engineer, a solutions architect and a
+          teacher, and my blog mixes ideas from media theorists, spiritual
+          teachers and sci-fi writers. As AI gets good at narrow work, those who
+          connect different worlds have an edge.
         </p>
         <p className="PrinciplesList-source">
-          Inspired by <em>Tiny Experiments</em> and <em>Show Your Work!</em>
+          Inspired by David Epstein's{" "}
+          <a href="#">
+            <em>Range</em>
+          </a>
+          .
         </p>
       </li>
       <li>
@@ -49,10 +55,17 @@ const PrinciplesList = () => (
           The people around me often see my flaws more clearly than I do, but
           rarely say so because it’s uncomfortable. Anonymity removes that
           discomfort, so if you have something honest to tell me,{" "}
-          <a href="#">leave me anonymous feedback</a>.
+          <a href="https://www.admonymous.co/ioav-livneh">
+            leave me anonymous feedback
+          </a>
+          .
         </p>
         <p className="PrinciplesList-source">
-          From Cate Hall’s <em>You Can Just Do Things</em>.
+          Inspired by Cate Hall’s{" "}
+          <a href="#">
+            <em>You Can Just Do Things</em>
+          </a>
+          .
         </p>
       </li>
     </ol>

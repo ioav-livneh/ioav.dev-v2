@@ -1,19 +1,29 @@
 import React from "react";
+import { DOT_OFFSET, READ_LINE } from "./useTimelineScroll";
+import { rideToNow } from "./rideToNow";
 
 const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 const scrollBehavior = () => (prefersReducedMotion() ? "auto" : "smooth");
 
-// The fixed controls that travel with you down the timeline: a readout of
-// where you are in time, a progress bar of the eras (click one to jump to
+// The fixed controls that travel with you down the timeline: a line across
+// the window saying where you are in time, a progress bar of the eras (click one to jump to
 // it), and a button back to the top. `hud` comes from useTimelineScroll,
 // which also fills in the readout text and the progress bars directly.
 const TimelineHud = ({ eras, hud, sectionRef }) => {
   const jumpToEra = (index) => {
-    sectionRef.current
-      .querySelectorAll(".Timeline-card")
-      [index]?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+    // Lands the era's first entry with its dot just past the reading line,
+    // so it counts as reached and the era shows as current
+    const row = sectionRef.current
+      .querySelectorAll(".Timeline-era")
+      [index]?.querySelector(".Timeline-row");
+    if (!row) return;
+    const dot = row.getBoundingClientRect().top + window.scrollY + DOT_OFFSET;
+    window.scrollTo({
+      top: dot - window.innerHeight * READ_LINE + 2,
+      behavior: scrollBehavior(),
+    });
   };
 
   const classes = ["Timeline-hud"];
@@ -22,11 +32,11 @@ const TimelineHud = ({ eras, hud, sectionRef }) => {
 
   return (
     <div className={classes.join(" ")}>
-      {/* Decorative: screen readers get the dates from the entries themselves */}
-      <p className="Timeline-readout" aria-hidden="true">
-        <span className="Timeline-readout-label">You are here</span>
+      {/* A line across the lower part of the window, with the moment in time it's
+          at. Decorative: screen readers get the dates from the entries. */}
+      <div className="Timeline-readout" aria-hidden="true">
         <span className="Timeline-readout-value" />
-      </p>
+      </div>
       <nav className="Timeline-progress" aria-label="Timeline eras">
         {eras.map((era, index) => (
           <button
@@ -51,7 +61,7 @@ const TimelineHud = ({ eras, hud, sectionRef }) => {
       <button
         type="button"
         className="Timeline-top"
-        onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
+        onClick={rideToNow}
         tabIndex={hud.active && hud.deep ? 0 : -1}
       >
         ↑ Back to now

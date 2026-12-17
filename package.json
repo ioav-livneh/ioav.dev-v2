@@ -19,7 +19,8 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "spotify-token": "node --env-file=.env.local scripts/spotify-refresh-token.js"
+    "spotify-token": "node --env-file=.env.local scripts/spotify-refresh-token.js",
+    "build-v1": "node scripts/build-v1.js"
   },
   "eslintConfig": {
     "extends": [

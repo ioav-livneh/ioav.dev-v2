@@ -1,0 +1,32 @@
+{
+  "files": {
+    "main.css": "/v1/static/css/main.46fd4b24.css",
+    "main.js": "/v1/static/js/main.47ff16f3.js",
+    "static/js/206.f02588aa.chunk.js": "/v1/static/js/206.f02588aa.chunk.js",
+    "static/media/ibm-plex-mono-latin-700-normal.woff2": "/v1/static/media/ibm-plex-mono-latin-700-normal.d4372303be516eb1c973.woff2",
+    "static/media/ibm-plex-mono-latin-400-normal.woff2": "/v1/static/media/ibm-plex-mono-latin-400-normal.2b13cc93b07c41b27134.woff2",
+    "static/media/ibm-plex-mono-latin-ext-700-normal.woff2": "/v1/static/media/ibm-plex-mono-latin-ext-700-normal.2e52de47fd479dfa9a86.woff2",
+    "static/media/ibm-plex-mono-latin-ext-400-normal.woff2": "/v1/static/media/ibm-plex-mono-latin-ext-400-normal.081b2e53053c361ddb54.woff2",
+    "static/media/ibm-plex-mono-latin-700-normal.woff": "/v1/static/media/ibm-plex-mono-latin-700-normal.b08bdd191ad8a2b1065c.woff",
+    "static/media/ibm-plex-mono-latin-400-normal.woff": "/v1/static/media/ibm-plex-mono-latin-400-normal.12ede62e388083e7c01c.woff",
+    "static/media/ibm-plex-mono-latin-ext-400-normal.woff": "/v1/static/media/ibm-plex-mono-latin-ext-400-normal.52bdf7642f685aaccf13.woff",
+    "static/media/ibm-plex-mono-latin-ext-700-normal.woff": "/v1/static/media/ibm-plex-mono-latin-ext-700-normal.03c02f2caa2219cc1886.woff",
+    "static/media/ibm-plex-mono-cyrillic-700-normal.woff2": "/v1/static/media/ibm-plex-mono-cyrillic-700-normal.7bc6bef50cd63fe2a0ce.woff2",
+    "static/media/ibm-plex-mono-cyrillic-400-normal.woff2": "/v1/static/media/ibm-plex-mono-cyrillic-400-normal.c6f862a99064981cc8ee.woff2",
+    "static/media/ibm-plex-mono-cyrillic-700-normal.woff": "/v1/static/media/ibm-plex-mono-cyrillic-700-normal.be8a543ed56c805c2956.woff",
+    "static/media/ibm-plex-mono-cyrillic-400-normal.woff": "/v1/static/media/ibm-plex-mono-cyrillic-400-normal.c45eb9547383e10d0f20.woff",
+    "static/media/ibm-plex-mono-cyrillic-ext-700-normal.woff2": "/v1/static/media/ibm-plex-mono-cyrillic-ext-700-normal.cf4ddf000567ec89c3aa.woff2",
+    "static/media/ibm-plex-mono-cyrillic-ext-400-normal.woff2": "/v1/static/media/ibm-plex-mono-cyrillic-ext-400-normal.c5a38b926939e1f1ca99.woff2",
+    "static/media/ibm-plex-mono-vietnamese-700-normal.woff2": "/v1/static/media/ibm-plex-mono-vietnamese-700-normal.4613915b55440effb245.woff2",
+    "static/media/ibm-plex-mono-vietnamese-400-normal.woff2": "/v1/static/media/ibm-plex-mono-vietnamese-400-normal.fa0747293826f3ba17f2.woff2",
+    "static/media/ibm-plex-mono-cyrillic-ext-400-normal.woff": "/v1/static/media/ibm-plex-mono-cyrillic-ext-400-normal.cd5f0922a60470e1bde4.woff",
+    "static/media/ibm-plex-mono-cyrillic-ext-700-normal.woff": "/v1/static/media/ibm-plex-mono-cyrillic-ext-700-normal.06ec7f48a8cfdbfc640e.woff",
+    "static/media/ibm-plex-mono-vietnamese-700-normal.woff": "/v1/static/media/ibm-plex-mono-vietnamese-700-normal.bd4f40b4b019ebb52f48.woff",
+    "static/media/ibm-plex-mono-vietnamese-400-normal.woff": "/v1/static/media/ibm-plex-mono-vietnamese-400-normal.d4e725bc424dbf53dc36.woff",
+    "index.html": "/v1/index.html"
+  },
+  "entrypoints": [
+    "static/css/main.46fd4b24.css",
+    "static/js/main.47ff16f3.js"
+  ]
+}
