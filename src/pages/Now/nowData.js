@@ -239,14 +239,14 @@ export const eras = [
         when: "100,000 years ago",
         yearsAgo: 100_000,
         what: "The first known burials",
-        detail:
-          "At Qafzeh and Skhul, in what is now Israel, people laid their dead in graves",
+        detail: "In present-day Israel, people laid their dead in graves",
       },
       {
         when: "300,000 years ago",
         yearsAgo: 300_000,
         what: "The first Homo sapiens",
-        detail: "The oldest fossils of our species, found at Jebel Irhoud in Morocco",
+        detail:
+          "The oldest fossils of our species, found at Jebel Irhoud in Morocco",
       },
       {
         when: "1.9 million years ago",
@@ -273,7 +273,8 @@ export const eras = [
         when: "25 million years ago",
         yearsAgo: 25e6,
         what: "The first apes",
-        detail: "Our branch splits from the monkeys of Africa and Asia, and loses its tail",
+        detail:
+          "Our branch splits from the monkeys of Africa and Asia, and loses its tail",
       },
       {
         when: "85 million years ago",
