@@ -1,6 +1,8 @@
 import React from "react";
 import "./PrinciplesList.css";
 
+// The book titles are plain text for now; wrap one in <a href="…"> once it has
+// a real link (an empty "#" link fails the production build on Vercel)
 const PrinciplesList = () => (
   <section id="ideas" className="PrinciplesList section">
     <div className="section-heading">
@@ -17,9 +19,7 @@ const PrinciplesList = () => (
         </p>
         <p className="PrinciplesList-source">
           Inspired by Ethan Mollick's{" "}
-          <a href="#">
-            <em>Co-Intelligence</em>
-          </a>
+          <em>Co-Intelligence</em>
           .
         </p>
       </li>
@@ -34,9 +34,7 @@ const PrinciplesList = () => (
         </p>
         <p className="PrinciplesList-source">
           Inspired by David Epstein's{" "}
-          <a href="#">
-            <em>Range</em>
-          </a>
+          <em>Range</em>
           .
         </p>
       </li>
@@ -53,9 +51,7 @@ const PrinciplesList = () => (
         </p>
         <p className="PrinciplesList-source">
           Inspired by Cate Hall’s{" "}
-          <a href="#">
-            <em>You Can Just Do Things</em>
-          </a>
+          <em>You Can Just Do Things</em>
           .
         </p>
       </li>
