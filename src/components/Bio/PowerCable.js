@@ -4,11 +4,13 @@ import CablePlug from "./CablePlug";
 // Cable length limits (px) and the plug's drawn height (matches .Bio-cable-plug)
 const CABLE_MIN = 120;
 const CABLE_MAX = 560;
-const CABLE_PLUG_HEIGHT = 36;
+const CABLE_PLUG_HEIGHT = 54;
 
-// The winding path, in a 0–100 box that stretches to the measured length
+// The winding path, in a 0–100 box that stretches to the measured length. It
+// starts behind the monitor's foot, right of its middle, and its last bend
+// ends heading straight down, so it runs smoothly into the plug.
 const CABLE_PATH =
-  "M 25 0 C 25 18, 88 20, 82 36 S 28 52, 42 66 S 90 76, 78 90 L 78 100";
+  "M 42 0 C 42 18, 88 20, 82 36 S 28 52, 42 66 S 78 78, 78 94 L 78 100";
 
 // Unplugged power cable. It doesn't tilt with the monitor: its top end hides
 // behind the case, so it reads as coming out the back. `endRef` is the

@@ -1,13 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import "./Bio.css";
-import MiniTerminal from "./MiniTerminal";
+import CrtMonitor from "./CrtMonitor";
 import PowerCable from "./PowerCable";
-import V1Button from "./V1Button";
 import V1Screen from "./V1Screen";
 import { useFadeIn } from "../../utils/useFadeIn";
-
-const V1_SHOW_DELAY_MS = 500; // hover this long before the "Visit v1" button appears
-const V1_HIDE_DELAY_MS = 600; // it stays this long after the pointer leaves
 
 // Split into letters that turn to grass one after another on hover
 const GRASS_TEXT = "touching grass";
@@ -17,26 +13,17 @@ const Bio = () => {
   const bioRef = useRef(null);
   useFadeIn(bioRef, "bio");
 
-  // "Visit v1" button: appears only after the pointer has rested on the
-  // terminal for a moment, and lingers briefly after it leaves. While it
-  // lingers it stays clickable, so you can move across to it.
-  const [v1Visible, setV1Visible] = useState(false);
-  const v1TimerRef = useRef(null);
-  const scheduleV1 = (visible, delay) => {
-    clearTimeout(v1TimerRef.current);
-    v1TimerRef.current = setTimeout(() => setV1Visible(visible), delay);
-  };
-  useEffect(() => () => clearTimeout(v1TimerRef.current), []);
-
-  // v1 running on the monitor (V1Screen), from the power button until it's
-  // powered off again. The monitor faces you square on the whole time.
+  // v1 running on the monitor (V1Screen), from the monitor's power button until
+  // it's powered off again
   const terminalRef = useRef(null);
   const [v1On, setV1On] = useState(false);
+  // V1Screen's power-off, for the monitor's power button while v1 is on
+  const v1OffRef = useRef(null);
   const powerOffV1 = useCallback(() => {
     setV1On(false);
     // Back to the button that turned it on
     terminalRef.current
-      ?.querySelector(".Bio-v1-link")
+      ?.querySelector(".CrtMonitor-power")
       ?.focus({ preventScroll: true });
   }, []);
 
@@ -45,21 +32,21 @@ const Bio = () => {
       <div className="Bio-top">
         <div className="Bio-heading">
           <h1 className="Bio-title" data-fade>
-            I <a href="https://ioav.dev/work">build</a> things for the web and{" "}
-            <a href="https://ioav.substack.com/">write</a> about what it's doing
+            I <a href="/#work">build</a> things for the web and{" "}
+            <a href="https://ioav.blog">write</a> about what it's doing
             to us.
           </h1>
         </div>
-        <div
-          className="Bio-terminal"
-          ref={terminalRef}
-          onMouseEnter={() => scheduleV1(true, V1_SHOW_DELAY_MS)}
-          onMouseLeave={() => scheduleV1(false, V1_HIDE_DELAY_MS)}
-        >
-          <V1Button visible={v1Visible} onPowerOn={() => setV1On(true)} />
+        <div className="Bio-terminal" ref={terminalRef}>
           <PowerCable endRef={elsewhereRef} />
-          <MiniTerminal facing={v1On} />
-          {v1On && <V1Screen terminalRef={terminalRef} onClosed={powerOffV1} />}
+          <CrtMonitor
+            powered={v1On}
+            onPowerOn={() => setV1On(true)}
+            onPowerOff={() => v1OffRef.current?.()}
+          />
+          {v1On && (
+            <V1Screen terminalRef={terminalRef} controlRef={v1OffRef} onClosed={powerOffV1} />
+          )}
         </div>
       </div>
       <div className="Bio-body">
@@ -108,23 +95,23 @@ const Bio = () => {
           <div className="Bio-id" data-fade>
             <h2 className="Bio-name">Ioav Livneh</h2>
             <p className="Bio-role">Developer &amp; writer</p>
-            <p className="Bio-location">📍 Based in Valencia, Spain</p>
+            <p className="Bio-location">Based in Valencia, Spain</p>
           </div>
           <p className="Bio-elsewhere-label" data-fade>
             Elsewhere
           </p>
           <div className="Bio-elsewhere-links">
             <a href="https://ioav.blog" data-fade>
-              Blog →
+              Blog
             </a>
             <a href="https://github.com/ioav-livneh" data-fade>
-              GitHub →
+              GitHub
             </a>
             <a href="https://www.linkedin.com/in/ioav/" data-fade>
-              LinkedIn →
+              LinkedIn
             </a>
             <a href="mailto:ioavlivneh@gmail.com" data-fade>
-              Email →
+              Email
             </a>
           </div>
         </aside>

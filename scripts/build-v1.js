@@ -22,9 +22,12 @@ const OUT = path.join(__dirname, "..", "public", "v1");
 // Added to v1's page when it's built for here:
 // - links open in a new tab rather than inside the monitor (most sites
 //   refuse to be shown in a frame anyway)
+// - no glow following the pointer (v1's .cursor-glow), here or on the monitor
+// - no "whoami" intro at the end of the welcome screen (INTRO_LINES in v1's
+//   Terminal.js, the welcome block's last child): it ends at the command menu
 // - Escape, or typing `exit` or `logout`, asks the page around it to power
 //   the monitor off (V1Screen.js listens for "v1:power-off")
-const EMBED = `<base target="_blank"><script>
+const EMBED = `<base target="_blank"><style>.cursor-glow, .welcome > :last-child { display: none !important; }</style><script>
 (function () {
   if (window.parent === window) return;
   function powerOff() { window.parent.postMessage({ type: "v1:power-off" }, location.origin); }

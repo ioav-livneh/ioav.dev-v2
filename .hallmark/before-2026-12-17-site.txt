@@ -1,0 +1,237 @@
+FAIL 7a src/components/Bio/Bio.css:640 pure #000: background-color: black (.mini-terminal) | fix: Tint the base toward the anchor hue
+FAIL 7a src/components/Bio/V1Screen.css:14 pure #000: background: #000 (.V1Screen-frame) | fix: Tint the base toward the anchor hue
+FAIL 7a src/components/Layout/Layout.css:29 pure #fff: background-color: white (#blob) | fix: Tint the base toward the anchor hue
+FAIL 7a src/components/Timeline/Timeline.css:650 pure #fff: background: #fff (.Timeline-row.is-bang::before) | fix: Tint the base toward the anchor hue
+FAIL 7a src/components/Timeline/Timeline.css:651 pure #fff: border-color: #fff (.Timeline-row.is-bang::before) | fix: Tint the base toward the anchor hue
+FAIL 7a src/components/Timeline/Timeline.css:985 pure #000: background: #000 (.Timeline-video-frame) | fix: Tint the base toward the anchor hue
+FAIL 7a src/components/Timeline/Timeline.css:1003 pure #fff: color: #fff (.Timeline-video-close:hover, .Timeline-video-close:focus-visible) | fix: Tint the base toward the anchor hue
+FAIL 10a src/components/Timeline/Timeline.css:1145 transitioning width on .Timeline-progress-bar | fix: Animate transform or opacity instead
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a.Navbar-logo | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a "Now" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a "Work" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a "Blog" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a.Bio-resume "Resume" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a "build" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 1.10:1 against what is behind it on a "write" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a.bio-text-strong "my blog" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 1.90:1 against what is behind it on a "Blog →" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.23:1 against what is behind it on a "GitHub →" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.67:1 against what is behind it on a "LinkedIn →" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 2.92:1 against what is behind it on a "Email →" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 1.17:1 against what is behind it on a.ProjectCard-link "Read how I built i" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/:1 [1440px] focus ring 1.49:1 against what is behind it on a "Co-Intelligence" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a.Navbar-logo | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a "Now" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a "Work" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a "Blog" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a.Bio-resume "Resume" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a.ContactSection-email "ioavlivneh@gmail.c" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a "GitHub" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a "LinkedIn" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/contact:1 [1440px] focus ring 2.92:1 against what is behind it on a "Email" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 1.05:1 against what is behind it on a.Timeline-egg "The Egg" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.92:1 against what is behind it on a "Blog" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.92:1 against what is behind it on a "GitHub" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.92:1 against what is behind it on a "LinkedIn" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.92:1 against what is behind it on a "Email" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 1.17:1 against what is behind it on a "Goodreads" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.45:1 against what is behind it on button.Now-track "▶Ready or NotVacat" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.45:1 against what is behind it on button.Now-track "▶Starting From Zer" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/now:1 [1440px] focus ring 2.51:1 against what is behind it on button.Now-track "▶Last CallVacation" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a.Navbar-logo | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a "Now" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a "Work" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a "Blog" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a.Bio-resume "Resume" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 1.18:1 against what is behind it on a.ProjectCard-link "Read how I built i" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a "GitHub" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a "LinkedIn" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a http://localhost:3000/projects:1 [1440px] focus ring 2.92:1 against what is behind it on a "Email" | fix: A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band
+FAIL 26a src/App.css:1 no :focus-visible styling anywhere | fix: A focus ring at 3:1 or better, instant
+FAIL 26a src/components/Footer/Footer.css:1 no :focus-visible styling anywhere | fix: A focus ring at 3:1 or better, instant
+FAIL 26a src/components/PrinciplesList/PrinciplesList.css:1 no :focus-visible styling anywhere | fix: A focus ring at 3:1 or better, instant
+FAIL 27 src/components/Layout/Layout.css:13 motion present, no prefers-reduced-motion block | fix: Add a prefers-reduced-motion fallback
+FAIL 34 http://localhost:3000/now:1 [320px] horizontal scroll: scrollWidth 370 > viewport 320 | fix: overflow-x: clip on html and body; find the overflowing block
+FAIL 34 http://localhost:3000/now:1 [375px] horizontal scroll: scrollWidth 397 > viewport 375 | fix: overflow-x: clip on html and body; find the overflowing block
+FAIL 34 http://localhost:3000/now:1 [414px] horizontal scroll: scrollWidth 417 > viewport 414 | fix: overflow-x: clip on html and body; find the overflowing block
+FAIL 34 src/App.css:48 overflow-x: hidden on body (breaks sticky) | fix: Use overflow-x: clip on both html and body, never hidden
+FAIL 34 src/components/Bio/V1Screen.css:40 width: 100vw on .V1Screen-iframe (scrollbar overflow) | fix: width: 100% with container padding
+FAIL 34 src/components/Timeline/Timeline.css:47 width: 100vw on .Timeline-light (scrollbar overflow) | fix: width: 100% with container padding
+FAIL 34 src/components/Timeline/Timeline.css:95 width: 100vw on .Timeline-rock (scrollbar overflow) | fix: width: 100% with container padding
+FAIL 40 http://localhost:3000/:1 [1280px] contrast 3.87:1 at best over the gradient behind span.monitor-badge "ioav" | fix: Raise the contrast to threshold, or give the text its own ground
+FAIL 44d http://localhost:3000/:1 [1920px] hero runs past the 1920x1080 screen (hero ends at 1195px) | fix: Cap vw-sized visuals and display sizes
+FAIL 48 src/components/Bio/Bio.css:143 colour literal #f2f0ea outside tokens (--plastic-top on .mini-terminal-perspective) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:144 colour literal #e5e3dc outside tokens (--plastic-front on .mini-terminal-perspective) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:145 colour literal #dad8d0 outside tokens (--plastic-left on .mini-terminal-perspective) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:146 colour literal #cfcdc5 outside tokens (--plastic-right on .mini-terminal-perspective) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:147 colour literal #bab8b0 outside tokens (--plastic-shade on .mini-terminal-perspective) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:210 colour literal #dddbd4 outside tokens (background on .monitor-front) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:212 colour literal rgba(255, 255, 255, 0.8) outside tokens (box-shadow on .monitor-front) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:212 colour literal rgba(0, 0, 0, 0.08) outside tokens (box-shadow on .monitor-front) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:224 font-family literal "Georgia, "Times New Roman", serif" on .monitor-badge | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:228 colour literal #7a7872 outside tokens (color on .monitor-badge) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:251 colour literal #8f8d86 outside tokens (background on .monitor-power) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:252 colour literal rgba(0, 0, 0, 0.35) outside tokens (box-shadow on .monitor-power) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:252 colour literal rgba(255, 255, 255, 0.7) outside tokens (box-shadow on .monitor-power) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:335 colour literal #a6a49c outside tokens (background on .monitor-bottom) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:355 colour literal #b2b0a8 outside tokens (background on .monitor-rear-back) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:369 colour literal #c6c4bc outside tokens (background on .monitor-rear-left) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:376 colour literal #b9b7af outside tokens (background on .monitor-rear-right) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:389 colour literal rgba(0, 0, 0, 0.4) outside tokens (background-image on .monitor-rear-left::after, .m…) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:406 colour literal #dad8d0 outside tokens (background on .monitor-rear-top) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:424 colour literal #a8a69e outside tokens (background on .monitor-neck) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:435 colour literal #a9a8a2 outside tokens (background on .monitor-base) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:455 colour literal #d9d7cf outside tokens (background on .pc-front) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:457 colour literal rgba(255, 255, 255, 0.8) outside tokens (box-shadow on .pc-front) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:457 colour literal rgba(0, 0, 0, 0.08) outside tokens (box-shadow on .pc-front) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:466 colour literal #e4e2db outside tokens (background on .pc-top) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:480 colour literal #c6c4bc outside tokens (background on .pc-left) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:487 colour literal #b9b7af outside tokens (background on .pc-right) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:499 colour literal rgba(0, 0, 0, 0.18) outside tokens (background on .pc-vent) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:510 colour literal #dddbd4 outside tokens (background on .pc-bay) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:512 colour literal rgba(0, 0, 0, 0.12) outside tokens (box-shadow on .pc-bay) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:512 colour literal rgba(0, 0, 0, 0.1) outside tokens (box-shadow on .pc-bay) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:534 colour literal rgba(0, 0, 0, 0.3) outside tokens (background on .pc-bay::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:542 colour literal #3a3a38 outside tokens (background on .pc-bay-floppy::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:555 colour literal #d2d0c9 outside tokens (background on .pc-power) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:556 colour literal rgba(0, 0, 0, 0.2) outside tokens (box-shadow on .pc-power) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:556 colour literal rgba(255, 255, 255, 0.7) outside tokens (box-shadow on .pc-power) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:595 colour literal #3a3a3a outside tokens (stroke on .Bio-cable-wire path) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:614 colour literal #5e5e5e outside tokens (stroke on .Bio-cable-wire .cable-sheen) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:619 colour literal #3a3a3a outside tokens (fill on .plug-relief) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:623 colour literal #2e2e2e outside tokens (fill on .plug-body) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:624 colour literal #4a4a4a outside tokens (stroke on .plug-body) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:629 colour literal #1c1c1c outside tokens (fill on .plug-grip) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:634 colour literal #c4c7cc outside tokens (fill on .plug-prong) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:646 colour literal #2a2a28 outside tokens (border on .mini-terminal) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:657 colour literal #c4c2ba outside tokens (box-shadow on .mini-terminal) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:657 colour literal #ecebe5 outside tokens (box-shadow on .mini-terminal) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:668 colour literal rgba(255, 255, 255, 0.07) outside tokens (background on .mini-terminal::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:669 colour literal rgba(0, 0, 0, 0.6) outside tokens (box-shadow on .mini-terminal::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/Bio.css:779 colour literal #00ed64 outside tokens (color on .Bio-mongodb:hover) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:14 colour literal #000 outside tokens (background on .V1Screen-frame) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:30 colour literal #0f111a outside tokens (background on .V1Screen-picture) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:67 colour literal #eeffff outside tokens (color on .V1Screen-off) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:68 colour literal rgb(15 17 26 / 0.75) outside tokens (background on .V1Screen-off) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:69 colour literal rgb(238 255 255 / 0.5) outside tokens (border on .V1Screen-off) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:78 colour literal #0f111a outside tokens (color on .V1Screen-off:hover, .V1Scree…) | fix: Lift the value into the token block
+FAIL 48 src/components/Bio/V1Screen.css:79 colour literal #eeffff outside tokens (background on .V1Screen-off:hover, .V1Scree…) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:52 colour literal #000 outside tokens (-webkit-mask-image on .Timeline-light) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:53 colour literal #000 outside tokens (mask-image on .Timeline-light) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:87 colour literal rgb(200 155 105 / 0.07) outside tokens (--sand on .Timeline-rock) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:88 colour literal rgb(165 90 60 / 0.08) outside tokens (--iron on .Timeline-rock) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:89 colour literal rgb(120 110 100 / 0.07) outside tokens (--shale on .Timeline-rock) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:90 colour literal rgb(235 205 165 / 0.12) outside tokens (--seam on .Timeline-rock) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:136 colour literal #000 outside tokens (-webkit-mask-image on .Timeline-rock.is-first) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:137 colour literal #000 outside tokens (mask-image on .Timeline-rock.is-first) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:145 colour literal rgb(235 205 165 / 0.18) outside tokens (border-bottom on .Timeline-rock.is-last) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:196 colour literal rgb(45 212 224 / 0.14) outside tokens (box-shadow on .Timeline-row.is-lit::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:607 colour literal rgb(0 0 0 / 0.35) outside tokens (filter on .Timeline-object-image img) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:650 colour literal #fff outside tokens (background on .Timeline-row.is-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:651 colour literal #fff outside tokens (border-color on .Timeline-row.is-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:652 colour literal rgb(255 255 255 / 0.8) outside tokens (box-shadow on .Timeline-row.is-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:687 colour literal #fff outside tokens (background on .Timeline-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:687 colour literal rgb(255 250 235 / 0.85) outside tokens (background on .Timeline-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:687 colour literal rgb(45 212 224 / 0.4) outside tokens (background on .Timeline-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:687 colour literal rgb(74 222 128 / 0.12) outside tokens (background on .Timeline-bang::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:704 colour literal rgb(255 255 255 / 0.14) outside tokens (background on .Timeline-bang::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:708 colour literal #000 outside tokens (-webkit-mask-image on .Timeline-bang::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:709 colour literal #000 outside tokens (mask-image on .Timeline-bang::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:817 colour literal #2f5bff outside tokens (--egg-glow on .Timeline-egg-art) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:855 colour literal rgb(47 91 255 / 0.55) outside tokens (background on .Timeline-egg-rays::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:855 colour literal rgb(47 91 255 / 0.4) outside tokens (background on .Timeline-egg-rays::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:862 colour literal #000 outside tokens (-webkit-mask-image on .Timeline-egg-rays::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:863 colour literal #000 outside tokens (mask-image on .Timeline-egg-rays::before) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:869 colour literal rgb(47 91 255 / 0.75) outside tokens (background on .Timeline-egg-rays::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:869 colour literal rgb(47 91 255 / 0.25) outside tokens (background on .Timeline-egg-rays::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:869 colour literal rgb(70 110 255 / 0.5) outside tokens (background on .Timeline-egg-rays::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:876 colour literal #000 outside tokens (-webkit-mask-image on .Timeline-egg-rays::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:877 colour literal #000 outside tokens (mask-image on .Timeline-egg-rays::after) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:900 colour literal #fff outside tokens (filter on .Timeline-egg-image) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:900 colour literal #8fb0ff outside tokens (filter on .Timeline-egg-image) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:900 colour literal rgb(47 91 255 / 0.7) outside tokens (filter on .Timeline-egg-image) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:915 colour literal #fff outside tokens (filter on .Timeline-egg:hover .Timeline…) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:915 colour literal #a8c2ff outside tokens (filter on .Timeline-egg:hover .Timeline…) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:915 colour literal rgb(47 91 255 / 0.8) outside tokens (filter on .Timeline-egg:hover .Timeline…) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:974 colour literal rgb(0 0 0 / 0.88) outside tokens (background on .Timeline-video::backdrop) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:985 colour literal #000 outside tokens (background on .Timeline-video-frame) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:997 colour literal #cfd6d8 outside tokens (color on .Timeline-video-close) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1003 colour literal #fff outside tokens (color on .Timeline-video-close:hover, …) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal #fff outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(255 255 255 / 0.8) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(190 240 255 / 0.9) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(255 255 255 / 0.7) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(255 255 255 / 0.6) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(255 245 220 / 0.9) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(255 255 255 / 0.75) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/components/Timeline/Timeline.css:1018 colour literal rgb(200 255 230 / 0.8) outside tokens (background-image on .Timeline-stars) | fix: Lift the value into the token block
+FAIL 48 src/index.css:3 font-family literal "-apple-system, BlinkMacSystemFont, …" on body | fix: Lift the value into the token block
+FAIL 48 src/index.css:11 font-family literal "source-code-pro, Menlo, Monaco, Con…" on code | fix: Lift the value into the token block
+FAIL 48 src/pages/Now/Now.css:151 colour literal rgb(0 0 0 / 0.35) outside tokens (box-shadow on .Now-book-cover) | fix: Lift the value into the token block
+FAIL 48 src/pages/Now/Now.css:217 colour literal rgb(0 0 0 / 0.55) outside tokens (background on .Now-track-icon) | fix: Lift the value into the token block
+FAIL 58 http://localhost:3000/:1 [1440px] 185 words on one screen (from y=2400) | fix: One idea per screen: cut to about 80 words, make the section an object
+FAIL 58 http://localhost:3000/now:1 [1440px] 143 words on one screen (from y=250) | fix: One idea per screen: cut to about 80 words, make the section an object
+FAIL 67 src/components/Bio/Bio.css:862 .Bio-elsewhere-label: uppercase tracked 0.08em at 13px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 src/components/FeaturedProjects/FeaturedProjects.css:12 .FeaturedProjects-next-label: uppercase tracked 0.08em at 13px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 src/components/Timeline/Timeline.css:319 .Timeline-scale-label: uppercase tracked 0.1em at 11px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 src/components/Timeline/Timeline.css:382 .Timeline-aside.is-comparison .Timeline-aside-text: uppercase tracked 0.1em at 12px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 src/components/Timeline/Timeline.css:922 .Timeline-egg-label: uppercase tracked 0.08em at 13px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 src/components/Timeline/Timeline.css:1160 .Timeline-progress-name: uppercase tracked 0.06em at 11px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+FAIL 67 src/pages/Now/Now.css:46 .Now-subtitle: uppercase tracked 0.08em at 13px in a label role | fix: Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked
+REFLEX 24b src/components/Bio/Bio.css:642 padding: 10px (off the 4px scale) on .mini-terminal | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Bio/Bio.css:889 padding: 12px 18px (off the 4px scale) on .Bio-resume | fix: Use the 4px spacing scale
+REFLEX 24b src/components/FeaturedProjects/FeaturedProjects.css:6 padding: 22px 24px (off the 4px scale) on .FeaturedProjects-next | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Navbar/Navbar.css:13 padding: 14px 0 (off the 4px scale) on .Navbar | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Navbar/Navbar.css:98 padding: 6px 8px (off the 4px scale) on .Navbar-links a | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Navbar/Navbar.css:102 padding: 6px 14px (off the 4px scale) on .Navbar-links .Bio-resume | fix: Use the 4px spacing scale
+REFLEX 24b src/components/PrinciplesList/PrinciplesList.css:13 gap: 14px (off the 4px scale) on .PrinciplesList-items li | fix: Use the 4px spacing scale
+REFLEX 24b src/components/ProjectCard/ProjectCard.css:27 gap: 14px (off the 4px scale) on .ProjectCard-body | fix: Use the 4px spacing scale
+REFLEX 24b src/components/ProjectCard/ProjectCard.css:57 padding: 3px 11px (off the 4px scale) on .ProjectCard-stack li | fix: Use the 4px spacing scale
+REFLEX 24b src/components/ProjectCard/ProjectCard.css:63 padding: 10px 0 (off the 4px scale) on .ProjectCard-link | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:366 padding: 6px 18px (off the 4px scale) on .Timeline-aside-text | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:496 margin-right: 6px (off the 4px scale) on .Timeline-milestone-when | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:945 padding: 14px 22px (off the 4px scale) on .Timeline-ride | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:991 margin: 0 0 10px auto (off the 4px scale) on .Timeline-video-close | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:992 padding: 6px 2px (off the 4px scale) on .Timeline-video-close | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:1103 padding: 10px 14px (off the 4px scale) on .Timeline-top | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:1122 gap: 6px (off the 4px scale) on .Timeline-progress | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:1129 gap: 10px (off the 4px scale) on .Timeline-progress-era | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:1261 gap: 10px (off the 4px scale) on .Timeline-milestones | fix: Use the 4px spacing scale
+REFLEX 24b src/components/Timeline/Timeline.css:1262 margin-top: 14px (off the 4px scale) on .Timeline-milestones | fix: Use the 4px spacing scale
+REFLEX 24b src/pages/Now/Now.css:38 padding-bottom: 14px (off the 4px scale) on .Now-column-title | fix: Use the 4px spacing scale
+REFLEX 24b src/pages/Now/Now.css:109 gap: 10px (off the 4px scale) on .Now-goals | fix: Use the 4px spacing scale
+REFLEX 24b src/pages/Now/Now.css:116 padding-left: 22px (off the 4px scale) on .Now-goals li | fix: Use the 4px spacing scale
+REFLEX 24b src/pages/Now/Now.css:174 padding: 6px 8px (off the 4px scale) on .Now-track | fix: Use the 4px spacing scale
+REFLEX 26b src/App.css:1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+REFLEX 26b src/components/Bio/Bio.css:1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+REFLEX 26b src/components/Footer/Footer.css:1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+REFLEX 26b src/components/PrinciplesList/PrinciplesList.css:1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+REFLEX 26b src/pages/Now/Now.css:1 no :active styling anywhere | fix: All eight states; guard: not a form control, no aria-disabled anywhere
+REFLEX 37 src/index.css:3 5 font families: inter, jetbrains mono, space grotesk, -apple-system, so… | fix: Drop the extra family; three is the ceiling
+REFLEX 39b http://localhost:3000/now:1 [1440px] control height outside 44 to 52px: button.Now-track 56px, button.Now-track 56px, button.Now-track 56px | fix: Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target
+REFLEX 44c http://localhost:3000/:1 [1440px] hero runs past the 1440x900 fold (hero ends at 1195px) | fix: Size the display and the visual so the hero is one screen
+REFLEX 44c http://localhost:3000/:1 [1440px] hero visual centre is 356px from the text block centre | fix: Align the visual beside the text
+REFLEX 44c http://localhost:3000/:1 [1440px] hero visual sits 176px from the text and 212px from the viewport edge | fix: Bring the visual to within 48 to 120px of the text; never pin it to the corner
+REFLEX 44c http://localhost:3000/contact:1 [1440px] hero ends at 66px of a 900px screen | fix: Fill the first screen with the visual or the headline, not with copy
+REFLEX 44a http://localhost:3000/now:1 [1440px] hero content sits low: 96px above it, 56px below | fix: Centre the content in its screen: the space below 1.0 to 1.5 times the space above (a Ledge sits low on purpose; say Ledge in the stamp)
+REFLEX 44c http://localhost:3000/now:1 [1440px] hero ends at 280px of a 900px screen | fix: Fill the first screen with the visual or the headline, not with copy
+REFLEX 44c http://localhost:3000/projects:1 [1440px] hero ends at 66px of a 900px screen | fix: Fill the first screen with the visual or the headline, not with copy
+REFLEX 59 http://localhost:3000/projects:1 [1440px] smallest gap between sections is 109px (gaps: 109) | fix: 120px or more between sections, by the --section-gap steps
+REFLEX 64 src/components/Bio/Bio.css:863 monospace label voice on .Bio-elsewhere-label | fix: Labels in the body face, a step smaller, sentence case; mono only for code and figures
+REFLEX 64 src/components/FeaturedProjects/FeaturedProjects.css:13 monospace label voice on .FeaturedProjects-next-label | fix: Labels in the body face, a step smaller, sentence case; mono only for code and figures
+REFLEX 77 http://localhost:3000/:1 [1440px] 1 thin section: "Get in touch" (48% wide, no mass) | fix: Widen the body to ten of twelve columns and give it mass: a visual 300px tall or more, a set of three across, rows, or a statement (layout.md § 4 and § 5)
+REFLEX 77 http://localhost:3000/contact:1 [1440px] 1 thin section: "Get in touch" (48% wide, no mass) | fix: Widen the body to ten of twelve columns and give it mass: a visual 300px tall or more, a set of three across, rows, or a statement (layout.md § 4 and § 5)
+REFLEX 77 http://localhost:3000/now:1 [1440px] 3 thin sections: "Goals" (21% wide, no mass); "Reading" (19% wide, no mass); "Listening" (36% wide, no mass) | fix: Widen the body to ten of twelve columns and give it mass: a visual 300px tall or more, a set of three across, rows, or a statement (layout.md § 4 and § 5)
+REFLEX 78 http://localhost:3000/:1 [1440px] section heads render at 32px under a 56px hero head | fix: h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)
+REFLEX 78 http://localhost:3000/now:1 [1440px] section heads render at 22px under a 56px hero head | fix: h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)
+REFLEX 78 http://localhost:3000/projects:1 [1440px] section heads render at 32px | fix: h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)
+REFLEX 81 http://localhost:3000/:1 [1440px] 1 empty picture: div 829x778, a gradient with nothing in it | fix: Put the picture in: the user's image, a library photograph (theme.mjs photos) or the product built at full fidelity; the wash is only a loading colour (imagery.md § 3)
+REFLEX 81 http://localhost:3000/contact:1 [1440px] 1 empty picture: div 659x685, a gradient with nothing in it | fix: Put the picture in: the user's image, a library photograph (theme.mjs photos) or the product built at full fidelity; the wash is only a loading colour (imagery.md § 3)
+REFLEX 81 http://localhost:3000/now:1 [1440px] 1 empty picture: div 870x791, a gradient with nothing in it | fix: Put the picture in: the user's image, a library photograph (theme.mjs photos) or the product built at full fidelity; the wash is only a loading colour (imagery.md § 3)
+REFLEX 81 http://localhost:3000/projects:1 [1440px] 1 empty picture: div 659x685, a gradient with nothing in it | fix: Put the picture in: the user's image, a library photograph (theme.mjs photos) or the product built at full fidelity; the wash is only a loading colour (imagery.md § 3)
+WARN 29 src/components/Timeline/Timeline.css:975 glass panel: backdrop-filter blur over a translucent black on .Timeline-video::backdrop | fix: Solid or grained surface; elevation by lightness
+WARN 40 http://localhost:3000/now:1 [1280px] contrast drops to 3.22:1 over the gradient behind span.Timeline-scale-label "1 TICK = 10 YEARS" | fix: Check the text where the gradient is darkest or lightest; give the label its own ground
+WARN 40 http://localhost:3000/now:1 [1280px] contrast drops to 2.26:1 over the gradient behind span.Timeline-stretch-start "1760 AD" | fix: Check the text where the gradient is darkest or lightest; give the label its own ground
+WARN 77 http://localhost:3000/contact:1 [1440px] 2 sections, hero and footer included | fix: A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)
+WARN 77 http://localhost:3000/projects:1 [1440px] 2 sections, hero and footer included | fix: A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)
+WARN F3 src/App.css:54 no text-wrap: balance on any display head (1 head rule(s), e.g. p, h1, h2, h3) | fix: Add text-wrap: balance to h1/h2-level heads

@@ -20,7 +20,7 @@
 .ContactSection-email {
   font-family: var(--font-mono);
   font-size: clamp(1rem, 2.4vw, 1.35rem);
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 12px 0;
   overflow-wrap: anywhere;
 }

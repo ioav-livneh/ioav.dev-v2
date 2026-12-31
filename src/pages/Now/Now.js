@@ -3,6 +3,7 @@ import NowGoals from "../../components/NowGoals/NowGoals";
 import NowReading from "../../components/NowReading/NowReading";
 import NowListening from "../../components/NowListening/NowListening";
 import Timeline from "../../components/Timeline/Timeline";
+import NowBranches from "./NowBranches";
 import "./Now.css";
 
 const Now = () => {
@@ -14,7 +15,7 @@ const Now = () => {
   return (
     <div className="Now">
       <header className="Now-intro">
-        <h1 className="Now-title">What I’m up to these days.</h1>
+        <h1 className="Now-title">What I’m up to these days</h1>
       </header>
       <div className="Now-columns">
         <NowGoals />
@@ -22,6 +23,8 @@ const Now = () => {
         <NowListening />
       </div>
       <Timeline />
+      {/* The timeline's line branching up into the columns */}
+      <NowBranches />
     </div>
   );
 };

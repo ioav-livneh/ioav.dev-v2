@@ -5,19 +5,30 @@ import "./FeaturedProjects.css";
 const projects = [
   {
     title: "Liv Ceramic",
-    imageLabel: "[LIV CERAMIC SCREENSHOT]",
+    image: "/images/projects/liv-ceramic.jpg",
     description:
       "The online shop and booking site for my family’s ceramics studio, where people buy pieces and book workshops and private events.",
     stack: ["Next.js", "Supabase", "Stripe", "Resend"],
-    href: "#",
+    site: "https://livceramic.com",
+    repo: "https://github.com/ioav-livneh/liv-ceramic",
+  },
+  {
+    title: "Syntopicon",
+    image: "/images/projects/syntopicon.jpg",
+    description:
+      "A digital commonplace book inspired by Mortimer Adler: passages from the books I read, indexed by idea rather than by title, so I can read across them.",
+    stack: ["Next.js", "MongoDB", "Framer Motion"],
+    site: "https://www.cards.ioav.dev",
+    repo: "https://github.com/ioav-livneh/ioav-cards",
   },
   {
     title: "1010!",
-    imageLabel: "[1010! SCREENSHOT]",
+    image: "/images/projects/1010.jpg",
     description:
-      "[ONE OR TWO SENTENCES: WHAT IT IS, WHO IT’S FOR, AND WHAT YOU LEARNED BUILDING IT]",
-    stack: ["[STACK]"],
-    href: "#",
+      "A web version of the block-placing mobile game. I built the first version in one week at Ironhack in Amsterdam in 2019, and have kept improving it since.",
+    stack: ["JavaScript", "jQuery", "HTML", "CSS"],
+    site: "https://www.1010.ioav.dev",
+    repo: "https://github.com/ioav-livneh/1010-game",
   },
 ];
 
@@ -27,17 +38,11 @@ const FeaturedProjects = () => (
       <h2 className="section-title">What I’ve been working on</h2>
     </div>
 
-    {projects.map((project) => (
-      <ProjectCard key={project.title} {...project} />
-    ))}
-
-    <div className="FeaturedProjects-next">
-      <p className="FeaturedProjects-next-label">Up next</p>
-      <p className="FeaturedProjects-next-text">
-        <strong>Syntopicon</strong>, a digital commonplace book inspired by
-        Mortimer Adler.
-      </p>
-    </div>
+    {projects
+      .filter((project) => !project.draft)
+      .map(({ draft, ...project }) => (
+        <ProjectCard key={project.title} {...project} />
+      ))}
   </section>
 );
 

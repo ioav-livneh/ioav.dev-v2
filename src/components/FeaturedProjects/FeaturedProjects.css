@@ -9,12 +9,11 @@
   background: var(--surface);
 }
 
+/* A plain label in the body face, a step smaller than the text beside it */
 .FeaturedProjects-next-label {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--cyan);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-text);
 }
 
 .FeaturedProjects-next-text {

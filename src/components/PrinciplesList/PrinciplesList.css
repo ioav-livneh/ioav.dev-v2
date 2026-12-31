@@ -13,12 +13,6 @@
   gap: 14px;
 }
 
-.PrinciplesList-number {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--cyan);
-}
-
 .PrinciplesList-items h3 {
   font-family: var(--font-display);
   font-weight: 600;

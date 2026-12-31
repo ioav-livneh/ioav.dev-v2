@@ -6,26 +6,29 @@ const THIS_YEAR = new Date().getFullYear();
 
 // The time scale: how far down the line (px) a moment `yearsAgo` sits.
 //   position = SCALE_PX × ln(1 + yearsAgo / SCALE_YEARS)
-//            + DEEP_PX_PER_BILLION × yearsAgo / 1 billion
 // For the last decade or so this is nearly linear (about 130px a year, so a
 // 2-year gap is about twice a 1-year gap). Further back each year takes less
-// room, so recent history and human history fit in a few thousand px. The
-// second, linear part only matters in deep time: it keeps the last few
-// billion years from rushing past, so 100 million years always gets at least
-// about 30px, and the line runs about 5,500px longer towards the Big Bang.
-// The entries, the ruler ticks and the "you are here" readout all use this
-// one scale.
+// room, at the same rate all the way to the Big Bang: every tenfold step back
+// in time (10 to 100 years ago, a million to 10 million…) gets the same
+// distance, about 3,200px. The entries, the ruler ticks and the "you are
+// here" readout all use this one scale.
 const SCALE_PX = 1400;
 const SCALE_YEARS = 10;
-const DEEP_PX_PER_BILLION = 400;
-const DEEP_PX_PER_YEAR = DEEP_PX_PER_BILLION / 1e9;
+// The scale counts whole years, so an entry dated this year sits at the top
+// (0 years ago). Today is further on than that, by however much of the year has
+// gone: the "Now" point at the top of the line sits that far above it, on the
+// same scale (about 130px by December), and at least NOW_MIN_GAP px, room for
+// the "How I got here" heading between them in early January.
+const NOW_MIN_GAP = 96;
+const startOfYear = new Date(THIS_YEAR, 0, 1);
+const yearGone = (Date.now() - startOfYear) / (new Date(THIS_YEAR + 1, 0, 1) - startOfYear);
 // When the Earth formed (years ago): where the layers of rock end
 const EARTH_FORMED = 4.5e9;
-const positionOf = (yearsAgo) =>
-  SCALE_PX * Math.log1p(yearsAgo / SCALE_YEARS) + DEEP_PX_PER_YEAR * yearsAgo;
+const positionOf = (yearsAgo) => SCALE_PX * Math.log1p(yearsAgo / SCALE_YEARS);
+// px from the "Now" point down to the top of the line (an entry dated this year)
+export const NOW_GAP = Math.max(NOW_MIN_GAP, Math.round(positionOf(yearGone)));
 // How many years one px stands for at a given moment
-const yearsPerPx = (yearsAgo) =>
-  1 / (SCALE_PX / (SCALE_YEARS + yearsAgo) + DEEP_PX_PER_YEAR);
+const yearsPerPx = (yearsAgo) => (SCALE_YEARS + yearsAgo) / SCALE_PX;
 // The moment at a position on the line: positionOf backwards. It has no
 // closed form, so it's found by halving the range (on a log scale) until it's
 // well under a year out at any depth.
@@ -136,9 +139,10 @@ const MONO_CHAR = 8.4; // px per character of the 14px mono dates
 
 // The picture's image size (px), and its card's width and height around it:
 // captioned objects 130–180px with their name and date under it, entries' and
-// milestones' own pictures (bare) 100–150px
+// milestones' own pictures (bare) 100–150px, or an entry's own `imageWidth`
 function pictureSize(object) {
-  const size = Math.round((object.bare ? 100 : 130) + steadyRandom(object.name, 4) * 50);
+  const size =
+    object.width ?? Math.round((object.bare ? 100 : 130) + steadyRandom(object.name, 4) * 50);
   return object.bare
     ? { size, width: size, height: size + 4 }
     : { size, width: size + 20, height: size + 64 };
@@ -146,7 +150,7 @@ function pictureSize(object) {
 
 // Text beside the line in a gap that a picture on `side` must stay clear of:
 // [{ top, bottom, reach }], reach in px out from the line
-function lineText(item, stretch, asides, markers, side) {
+function lineText(item, stretch, asides, markers, side, ticks = []) {
   const text = [
     // The entry's own date, at its dot
     { top: -14, bottom: 14, reach: 28 + item.when.length * MONO_CHAR },
@@ -161,10 +165,22 @@ function lineText(item, stretch, asides, markers, side) {
     const top = stretch.length;
     text.push({ top: top - 12, bottom: top + 12, reach: 14 + stretch.startLabel.length * MONO_CHAR });
   }
+  // The ruler's year labels are left of the line (11px mono, about 6.6px a
+  // character, 10px out from the tick). Pictures stay LINE_CLEARANCE.left
+  // away from the line anyway, clear of them, except one placed by its entry
+  // (imageSpot), which only has to keep clear of the ones level with it.
+  if (side === "left") {
+    ticks
+      .filter((tick) => tick.label)
+      .forEach((tick) =>
+        text.push({ top: tick.top - 8, bottom: tick.top + 8, reach: 20 + tick.label.length * 6.6 }),
+      );
+  }
   // Scale markers' labels are always right of the line, just above their rule
   if (side === "right") {
     markers.forEach((marker) =>
-      text.push({ top: marker.top - 24, bottom: marker.top + 24, reach: 28 + marker.label.length * 7.7 }),
+      // 12px mono, untracked: about 7.2px per character
+      text.push({ top: marker.top - 24, bottom: marker.top + 24, reach: 28 + marker.label.length * 7.2 }),
     );
   }
   return text;
@@ -190,8 +206,13 @@ const SHIFTS = [0, -20, 20, -40, 40, -60, 60, -80, 80, -100, 100, -120, 120];
 // things, only when there's no clear spot across its side.
 function placePicture(object, at, gapTop, side, placed, text, room) {
   const { size, width, height } = pictureSize(object);
-  const range = Math.max(0, SIDE_PX - LINE_CLEARANCE[side] - width);
-  const wanted = steadyRandom(object.name, 1);
+  // One placed by its entry (imageSpot) may come as close as the ticks allow
+  // on either side, kept clear of the year labels by `text` instead
+  const clearance = object.spot != null ? LINE_CLEARANCE.right : LINE_CLEARANCE[side];
+  const range = Math.max(0, SIDE_PX - clearance - width);
+  // Its own spot across the side (0 the outer edge, 1 by the line), unless
+  // its entry chose one (imageSpot in nowData.js)
+  const wanted = object.spot ?? steadyRandom(object.name, 1);
   // Within the room between the entries' text, as near its date as it can be
   const lowest = gapTop + room[0] + PICTURE_GAP + height / 2 - at;
   const highest = gapTop + room[1] - PICTURE_GAP - height / 2 - at;
@@ -255,13 +276,11 @@ function placePicture(object, at, gapTop, side, placed, text, room) {
 
 // Smallest power of ten that's at least `years` (and at least 1): the
 // spacing between ruler ticks. Only powers of ten, so each change of scale
-// is a clear step (1 year → 10 years → 100 years…) worth marking.
-// Never more than 100 million years: the deep part of the scale keeps them
-// far enough apart that they don't need to be.
-const MAX_TICK_STEP = 1e8;
+// is a clear step (1 year → 10 years → 100 years… → 1 billion years) worth
+// marking, the same all the way down.
 function tickStep(years) {
   if (years <= 1) return 1;
-  return Math.min(10 ** Math.ceil(Math.log10(years)), MAX_TICK_STEP);
+  return 10 ** Math.ceil(Math.log10(years));
 }
 
 // A tick's label: a calendar year ("1990", "500 BC") or a time ago
@@ -364,8 +383,23 @@ export function buildTimeline(eras, objects = [], asides = []) {
     yearsAgo: thing.yearsAgo ?? THIS_YEAR - thing.year,
   });
   const pictures = all.flatMap((item) => [
-    ...(item.image
-      ? [{ name: item.what, yearsAgo: yearsAgoOf(item), image: item.image, bare: true }]
+    // (Not an `imageAbove` one, which Timeline.js puts over the entry's title)
+    // Uncaptioned (bare), since the entry's text is beside it, unless it has
+    // its own caption (imageCaption and imageWhen in nowData.js): then it's
+    // shown with them, like the things from the past
+    ...(item.image && !item.imageAbove
+      ? [
+          {
+            name: item.imageCaption ?? item.what,
+            when: item.imageWhen,
+            yearsAgo: yearsAgoOf(item),
+            image: item.image,
+            bare: !item.imageCaption,
+            width: item.imageWidth,
+            spot: item.imageSpot,
+            offset: item.imageOffset,
+          },
+        ]
       : []),
     ...(item.milestones ?? [])
       .filter((milestone) => milestone.image)
@@ -411,7 +445,8 @@ export function buildTimeline(eras, objects = [], asides = []) {
             .filter((thing) => thing.yearsAgo >= yearsAgo && thing.yearsAgo < nextAgo)
             .map((thing) => ({
               ...thing,
-              top: Math.round(positionOf(thing.yearsAgo) - positionOf(yearsAgo)),
+              // Its date, or that far below it (imageOffset in nowData.js)
+              top: Math.round(positionOf(thing.yearsAgo) - positionOf(yearsAgo)) + (thing.offset ?? 0),
             }));
         const gapAsides = inGap(placedAsides);
         // Objects go on the other side of the line from this entry's text
@@ -424,32 +459,47 @@ export function buildTimeline(eras, objects = [], asides = []) {
         const { ticks, markers } = buildTicks(yearsAgo, nextAgo, scale, avoid);
         // In date order, whatever order they're listed in, so each one is
         // placed knowing the ones above it
-        const text = lineText(item, stretch, gapAsides, markers, objectSide);
+        const text = lineText(item, stretch, gapAsides, markers, objectSide, ticks);
         const gapTop = positionOf(yearsAgo);
         // On the pictures' side are the entries before and after this one.
         // The one before ends at least 32px above this dot (its li grows if
         // its text is taller than its span), the one after starts at its dot.
         const before = all[index - 1];
+        // The next entry starts at this one's end: its span, or further down if
+        // this one's text is taller (its li grows, leaving 32px under the text)
+        const ends = Math.max(span, textHeight(item) + 32);
         const room = [
           before
             ? Math.min(textHeight(before) - (gapTop - positionOf(yearsAgoOf(before))), -32)
             : -Infinity,
-          span - 14,
+          ends - 14,
         ];
+        // An object can choose its side (`side` in nowData.js). On the same
+        // side as this entry's text it stays below that text, and clear of
+        // what's by the line on that side.
+        const sameSide = {
+          text: lineText({ when: "" }, null, gapAsides, markers, side, ticks).slice(1),
+          room: [textHeight(item), span - 14],
+        };
         const gapObjects = inGap(placedObjects)
           .sort((a, b) => a.top - b.top)
-          .map((object) => ({
-            ...object,
-            ...placePicture(
-              object,
-              gapTop + object.top,
-              gapTop,
-              objectSide,
-              placedOnSide[objectSide],
-              text,
-              room,
-            ),
-          }));
+          .map((object) => {
+            const objectAt = object.side ?? objectSide;
+            const flipped = objectAt !== objectSide;
+            return {
+              ...object,
+              side: object.side ? objectAt : undefined,
+              ...placePicture(
+                object,
+                gapTop + object.top,
+                gapTop,
+                objectAt,
+                placedOnSide[objectAt],
+                flipped ? sameSide.text : text,
+                flipped ? sameSide.room : room,
+              ),
+            };
+          });
         const dot = positionOf(yearsAgo);
         const rock =
           era.rock && dot < rockTo

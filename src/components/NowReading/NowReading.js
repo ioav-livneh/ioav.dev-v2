@@ -1,6 +1,8 @@
 import React from "react";
 import { useApi } from "../../utils/useApi";
 
+const PROFILE_URL = "https://www.goodreads.com/user/show/160746993";
+
 // Column 2: my Goodreads "currently-reading" shelf (via /api/goodreads-reading)
 const NowReading = () => {
   const { status, data } = useApi("/api/goodreads-reading");
@@ -13,10 +15,19 @@ const NowReading = () => {
       </h2>
       {status === "loading" && <p className="Now-note">Loading…</p>}
       {status === "error" && (
-        <p className="Now-note">Couldn’t reach Goodreads right now.</p>
+        <p className="Now-note">
+          Couldn’t reach Goodreads right now.{" "}
+          <a href={PROFILE_URL}>See my shelf there instead</a>.
+        </p>
       )}
       {status === "ready" && books.length === 0 && (
         <p className="Now-note">Between books at the moment.</p>
+      )}
+      {status === "ready" && (
+        <p className="Now-subtitle">
+          Currently reading pulled live from my{" "}
+          <a href={PROFILE_URL}>Goodreads</a> profile
+        </p>
       )}
       {books.length > 0 && (
         <ul className="Now-books">
@@ -40,11 +51,6 @@ const NowReading = () => {
           ))}
         </ul>
       )}
-      <p className="Now-source">
-        Pulled live from my{" "}
-        <a href="https://www.goodreads.com/user/show/160746993">Goodreads</a>{" "}
-        profile.
-      </p>
     </section>
   );
 };

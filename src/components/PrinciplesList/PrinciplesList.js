@@ -8,9 +8,6 @@ const PrinciplesList = () => (
     </div>
     <ol className="PrinciplesList-items">
       <li>
-        <span className="PrinciplesList-number" aria-hidden="true">
-          01
-        </span>
         <h3>Be a centaur.</h3>
         <p className="PrinciplesList-body">
           In chess, "centaurs" are human-computer combo teams where the computer
@@ -27,9 +24,6 @@ const PrinciplesList = () => (
         </p>
       </li>
       <li>
-        <span className="PrinciplesList-number" aria-hidden="true">
-          02
-        </span>
         <h3>Go wide.</h3>
         <p className="PrinciplesList-body">
           I used to think having many interests was a problem. Now I think it's
@@ -47,9 +41,6 @@ const PrinciplesList = () => (
         </p>
       </li>
       <li>
-        <span className="PrinciplesList-number" aria-hidden="true">
-          03
-        </span>
         <h3>Seek real feedback.</h3>
         <p className="PrinciplesList-body">
           The people around me often see my flaws more clearly than I do, but

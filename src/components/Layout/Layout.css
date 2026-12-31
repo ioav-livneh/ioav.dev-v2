@@ -8,49 +8,21 @@
   line-height: 1.65;
 }
 
-
-@keyframes rotate {
-  from {
-    rotate: 0deg;
+/* Up to its max width the layout is exactly the window's width, so anything
+   drawn past its sides (the Big Bang's burst, full-bleed backgrounds) is off
+   screen: clip it there, so the page can't be pushed sideways. `clip`, not
+   `hidden`, so the sticky navbar and the fixed controls are unaffected. */
+@media (max-width: 1080px) {
+  .Layout {
+    overflow-x: clip;
   }
-  
-  50% {
-    scale: 1 1.5;
-  }
-  
-  to {
-    rotate: 360deg;
-  }
-}
-
-/* Fixed to the viewport so the glow follows you down every page.
-   (The pointer coordinates are viewport-relative too.) */
-#blob {
-  background-color: white;
-  height: 34vmax;
-  aspect-ratio: 1;
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: linear-gradient(to right, var(--cyan), var(--accent));
-  animation: rotate 20s infinite;
-  opacity: 0.5;
 }
 
 /* While zooming into the monitor (V1Screen.js) the page is scaled, which
-   makes it a stacking context of its own. Lifting that above #blur (z-index 2)
-   keeps the page sharp, the way its sections (z-index 3) usually sit. */
+   makes it a stacking context of its own, at the same level its sections
+   (z-index 3) usually sit */
 .Layout-page.is-zooming {
   position: relative;
   z-index: 3;
   will-change: transform;
-}
-
-#blur {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  backdrop-filter: blur(12vmax);
 }

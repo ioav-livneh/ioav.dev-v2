@@ -16,7 +16,9 @@
   justify-content: center;
   align-items: center;
   gap: 48px;
-  padding: 120px 0px;
+  /* Room enough to set the hero apart, short enough that Ioav's name (in the
+     bio's side column below) still lands in the first screen */
+  padding: 72px 0;
 }
 
 .Bio-heading {
@@ -37,536 +39,188 @@
   text-wrap: balance;
 }
 
-/* Holds the terminal plus the hidden "Visit v1" button to its left */
+/* Holds the monitor and its power cable */
 .Bio-terminal {
   position: relative;
   flex-shrink: 0;
 }
 
-.Bio-v1 {
+/* The 3D monitor (CrtMonitor.js): a square box holding a picture of it, then
+   its canvas once Three.js has loaded. One size drives everything, shrinking
+   with the window. */
+.CrtMonitor {
+  position: relative;
+  width: clamp(17rem, 34vw, 25rem);
+  aspect-ratio: 1;
+}
+
+.CrtMonitor-poster,
+.CrtMonitor-canvas {
   position: absolute;
-  right: -5%;
-  top: 91%;
-  padding-right: 20px;
-  z-index: 4;
-  opacity: 0;
-  /* Invisible and unclickable until revealed, but still reachable with Tab */
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.CrtMonitor.is-live .CrtMonitor-poster {
+  visibility: hidden;
+}
+
+/* A box kept over the screen (CrtMonitor.js), showing the logo on drifting
+   scanlines; V1Screen.js reads its position. Everything in it scales with the
+   screen's width (--screen-width). */
+.CrtMonitor-screen {
+  position: absolute;
+  /* Above the canvas, which is added after it once Three.js loads */
+  z-index: 1;
   pointer-events: none;
-  transition: opacity 0.1s ease;
-}
-
-/* is-visible is toggled from Bio.js after a delay; keyboard focus shows it at once */
-.Bio-v1.is-visible,
-.Bio-terminal:focus-within .Bio-v1 {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* First reveal only: the button grows out of the monitor (up and to its
-   left) while fading in. V1Button drops is-first once this has played, so
-   later reveals use the plain opacity fade above. */
-.Bio-v1.is-first.is-visible {
-  animation: v1-emerge 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
-
-@keyframes v1-emerge {
-  from {
-    opacity: 0;
-    transform: translate(-40px, -30px) scale(0.2);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .Bio-v1.is-first.is-visible {
-    animation-name: v1-fade;
-  }
-  @keyframes v1-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-}
-
-/* Round power button */
-.Bio-v1-link {
+  overflow: hidden;
+  /* v1's terminal background, so the screen is the same dark when v1 switches on */
+  background: #0f111a;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  box-sizing: border-box;
-  color: var(--accent);
-  background: var(--bg);
-  border: 1.5px solid var(--accent);
+}
+
+/* The power button's link (CrtMonitor.js), centred on the 3D button: a round
+   target bigger than the button, so it's easy to hit. Invisible itself, apart from
+   the keyboard focus ring; the 3D button presses in when clicked. */
+.CrtMonitor-power {
+  position: absolute;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  translate: -50% -50%;
   border-radius: 50%;
-  transition: color 0.2s ease, background 0.2s ease;
+  cursor: pointer;
 }
 
-.Bio-v1-icon {
-  width: 20px;
-  height: 20px;
+/* While the pointer is over the monitor: a green ring traces the button's ring and
+   pings outwards, to show it's the button to press. Pointing at the button holds
+   it steady. */
+.CrtMonitor-power::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--power-size, 18px);
+  height: var(--power-size, 18px);
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
 }
 
-.Bio-v1-link:hover {
-  color: var(--bg);
-  background: var(--accent);
+/* A faint ring that eases out of the button and fades: first after 1.5s of
+   hovering, then every 5s. Only while v1 is off; once it's on (zoomed in), no
+   ring at all. */
+.CrtMonitor:not(.is-powered):hover .CrtMonitor-power::before {
+  animation: power-ping 5s ease-out 1.5s infinite;
 }
 
-/* Keeps the terminal's own text as it was, whatever the page typography is */
-.mini-terminal {
-  color: var(--main-text);
+.CrtMonitor:not(.is-powered) .CrtMonitor-power:hover::before {
+  animation: none;
+  opacity: 0.7;
+}
+
+/* The ping takes the first 1.4s of each 5s, then rests */
+@keyframes power-ping {
+  0% {
+    opacity: 0.45;
+    scale: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+
+/* Reduced motion: a faint ring just shows, without growing */
+@media (prefers-reduced-motion: reduce) {
+  .CrtMonitor:not(.is-powered):hover .CrtMonitor-power::before {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+.CrtMonitor-power:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -4px;
+}
+
+/* Faint pale lines drifting down the glass */
+.CrtMonitor-scanlines {
+  --line: calc(var(--screen-width, 240px) * 0.0125);
+  --scanlines: linear-gradient(
+    rgb(240 238 229 / 0.22),
+    rgb(240 238 229 / 0.22) var(--line),
+    transparent var(--line),
+    transparent calc(var(--line) * 3)
+  );
+  position: absolute;
+  inset: 0;
+  background-image: var(--scanlines);
+  background-size: 100% calc(var(--line) * 3);
+  animation: screen-scan 0.3s infinite linear;
+}
+
+@keyframes screen-scan {
+  to {
+    background-position: 0 calc(var(--line) * 3);
+  }
+}
+
+/* The ioav.dev logo in bold monospace, centred on the screen */
+.CrtMonitor-logo {
+  position: relative;
+  white-space: pre;
+  font-family: monospace;
+  font-weight: bold;
+  font-size: calc(var(--screen-width, 240px) * 0.048);
   line-height: normal;
+  color: #eeffff;
+  user-select: none;
 }
 
-.mini-terminal-perspective {
-    /* One size (the screen) drives the whole computer: it shrinks with the
-       window, between 11rem and 15rem */
-    --term-size: clamp(11rem, 22vw, 15rem);
-    --term-gap: calc(var(--term-size) * 0.04);
-    /* Monitor: the frame around the screen and the deeper chin below it, the
-       front shell's depth, then the narrower tube housing behind it (inset
-       from the shell's top and sides) */
-    --term-bezel: calc(var(--term-size) * 0.08);
-    --term-chin: calc(var(--term-size) * 0.17);
-    --shell-depth: calc(var(--term-size) * 0.1);
-    --rear-depth: calc(var(--term-size) * 0.42);
-    --rear-inset: calc(var(--term-size) * 0.1);
-    /* Swivel stand, and the desktop case the monitor sits on */
-    --term-stand: calc(var(--term-size) * 0.06);
-    --pc-width: calc(var(--term-size) * 1.3);
-    --pc-height: calc(var(--term-size) * 0.24);
-    --pc-depth: calc(var(--term-size) * 0.75);
-    /* Off-white plastic, one shade per face, lit from above */
-    --plastic-top: #f2f0ea;
-    --plastic-front: #e5e3dc;
-    --plastic-left: #dad8d0;
-    --plastic-right: #cfcdc5;
-    --plastic-shade: #bab8b0;
-    flex-shrink: 0;
-    transform-style: preserve-3d;
-    /* How far the viewer is from the screen: smaller = stronger 3D */
-    perspective: 50rem;
-    z-index: 3;
-    /* Room for the case, stand and desktop, which sit outside the screen's box */
-    padding: var(--term-bezel) calc((var(--pc-width) - var(--term-size)) / 2 + 4px)
-        calc(var(--term-chin) + var(--term-stand) + var(--pc-height) + 4px);
+/* Boot sequence (phases set in CrtMonitor.js): a blank screen, then the
+   scanlines flicker on, then the logo types out */
+.CrtMonitor-screen.is-booting .CrtMonitor-logo,
+.CrtMonitor-screen.is-flicker .CrtMonitor-logo {
+  visibility: hidden;
 }
 
-/* The part that tilts. preserve-3d lets the case sit at real depths behind
-   the screen (.mini-terminal itself can't, since overflow: hidden flattens
-   3D). Every element between here and a 3D face needs preserve-3d too. */
-.mini-terminal-body {
-    position: relative;
-    width: var(--term-size);
-    height: var(--term-size);
-    transform-style: preserve-3d;
-    /* Resting angle before JS takes over; matches BASE_TILT_* in MiniTerminal.js */
-    transform: rotateY(-0.025turn) rotateX(-0.015turn);
-    will-change: transform;
-}
-/* --- Monitor case: a shallow front shell around the screen, with the
-   narrower picture-tube housing behind it --- */
-.monitor {
-    /* Corner radius of the shell (a little rounder than the screen inside it) */
-    --monitor-radius: calc(var(--term-bezel) + 4px);
-    position: absolute;
-    /* The chin below the screen is deeper than the rest of the bezel */
-    inset: calc(var(--term-bezel) * -1) calc(var(--term-bezel) * -1)
-        calc(var(--term-chin) * -1);
-    transform-style: preserve-3d;
+.CrtMonitor-screen.is-booting .CrtMonitor-scanlines {
+  background-image: none;
 }
 
-.monitor-face {
-    position: absolute;
+.CrtMonitor-screen.is-flicker .CrtMonitor-scanlines {
+  animation: screen-scan 0.3s infinite linear,
+    /* Duration must match FLICKER_MS in CrtMonitor.js */
+    screen-flicker 0.7s step-end;
 }
 
-/* Rough plastic texture: a tile of grey noise (generated by an SVG filter)
-   laid over every panel of the computer. Raise the opacity for a grittier
-   finish. The image is base64 so the production minifier leaves it alone (it
-   strips the filter otherwise). Decoded, it is:
-   <svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'>
-     <filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85'
-       numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate'
-       values='0'/></filter>
-     <rect width='100%' height='100%' filter='url(#n)'/></svg>
-   (a higher baseFrequency gives a finer grain) */
-.monitor-face::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNDAnIGhlaWdodD0nMTQwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44NScgbnVtT2N0YXZlcz0nMycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHR5cGU9J3NhdHVyYXRlJyB2YWx1ZXM9JzAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz48L3N2Zz4=");
-    background-size: 140px 140px;
-    opacity: 0.08;
-    pointer-events: none;
+/* step-end holds each value until the next keyframe: hard on/off cuts */
+@keyframes screen-flicker {
+  0%   { background-image: var(--scanlines); }
+  8%   { background-image: none; }
+  18%  { background-image: var(--scanlines); }
+  26%  { background-image: none; }
+  44%  { background-image: var(--scanlines); }
+  52%  { background-image: none; }
+  64%  { background-image: var(--scanlines); }
+  100% { background-image: var(--scanlines); }
 }
 
-/* Front of the shell, with a soft highlight along its top edge */
-.monitor-front {
-    inset: 0;
-    background: linear-gradient(var(--plastic-top), var(--plastic-front) 25%, #dddbd4);
-    border-radius: var(--monitor-radius);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.08);
-}
-
-/* Maker's badge, bottom left of the chin */
-.monitor-badge {
-    position: absolute;
-    left: calc(var(--term-bezel) * 1.1);
-    bottom: calc(var(--term-chin) * 0.3);
-    display: flex;
-    align-items: center;
-    gap: 0.35em;
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 700;
-    font-size: calc(var(--term-size) * 0.05);
-    line-height: 1;
-    color: #7a7872;
-}
-
-/* Little globe: a ring with an equator and a meridian */
-.monitor-badge-globe {
-    width: 1.1em;
-    height: 1.1em;
-    box-sizing: border-box;
-    border: 1.5px solid currentColor;
-    border-radius: 50%;
-    background:
-        linear-gradient(transparent calc(50% - 0.5px), currentColor 0 calc(50% + 0.5px), transparent 0),
-        radial-gradient(ellipse 30% 50%, transparent 85%, currentColor 90% 100%, transparent 0);
-}
-
-/* Power button, bottom right of the chin, with its LED beside it */
-.monitor-power {
-    position: absolute;
-    right: calc(var(--term-bezel) * 1.2);
-    bottom: calc(var(--term-chin) * 0.32);
-    width: calc(var(--term-size) * 0.035);
-    height: calc(var(--term-size) * 0.035);
-    border-radius: 50%;
-    background: #8f8d86;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35),
-        0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-.monitor-power::after {
-    content: "";
-    position: absolute;
-    right: calc(100% + 6px);
-    top: 50%;
-    width: 4px;
-    height: 4px;
-    translate: 0 -50%;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 5px var(--accent);
-}
-
-.monitor-back {
-    inset: 0;
-    background: var(--plastic-shade);
-    border-radius: var(--monitor-radius);
-    transform: translateZ(calc(var(--shell-depth) * -1));
-}
-
-/* Rounded corners: the flat side panels stop short of each corner, and these
-   stacked rounded slices fill the curve between front and back. They sit 1px
-   inside the panels so they only show at the corners. Slice count must match
-   MONITOR_CORNER_SLICES in MiniTerminal.js. */
-.monitor-corners {
-    --slices: 16;
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-}
-
-.monitor-corners > div {
-    position: absolute;
-    inset: 1px;
-    border-radius: var(--monitor-radius);
-    background: var(--plastic-right);
-    transform: translateZ(calc(var(--shell-depth) * var(--i) / (var(--slices) + 1) * -1));
-}
-
-/* Side panels. A panel turned with rotateY(90deg) from its left edge has its
-   front at the left and the back at the right (and the reverse for -90deg),
-   so the gradients darken towards the back. */
-.monitor-left,
-.monitor-right {
-    top: var(--monitor-radius);
-    width: var(--shell-depth);
-    height: calc(100% - 2 * var(--monitor-radius));
-}
-
-.monitor-left {
-    left: 0;
-    background: var(--plastic-left);
-    transform-origin: left center;
-    transform: rotateY(90deg);
-}
-
-.monitor-right {
-    right: 0;
-    background: var(--plastic-right);
-    transform-origin: right center;
-    transform: rotateY(-90deg);
-}
-
-.monitor-top,
-.monitor-bottom {
-    left: var(--monitor-radius);
-    width: calc(100% - 2 * var(--monitor-radius));
-    height: var(--shell-depth);
-}
-
-.monitor-top {
-    top: 0;
-    background: var(--plastic-top);
-    transform-origin: center top;
-    transform: rotateX(-90deg);
-}
-
-.monitor-bottom {
-    bottom: 0;
-    background: #a6a49c;
-    transform-origin: center bottom;
-    transform: rotateX(90deg);
-}
-
-/* Tube housing: starts at the back of the shell, inset from its top and
-   sides but flush with its bottom. Its underside is never seen, so it has
-   no bottom panel. */
-.monitor-rear {
-    position: absolute;
-    top: var(--rear-inset);
-    left: var(--rear-inset);
-    right: var(--rear-inset);
-    bottom: 0;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(var(--shell-depth) * -1));
-}
-
-.monitor-rear-back {
-    inset: 0;
-    background: #b2b0a8;
-    border-radius: 4px;
-    transform: translateZ(calc(var(--rear-depth) * -1));
-}
-
-.monitor-rear-left,
-.monitor-rear-right {
-    top: 0;
-    width: var(--rear-depth);
-    height: 100%;
-}
-
-.monitor-rear-left {
-    left: 0;
-    background: linear-gradient(to right, var(--plastic-left), #c6c4bc);
-    transform-origin: left center;
-    transform: rotateY(90deg);
-}
-
-.monitor-rear-right {
-    right: 0;
-    background: linear-gradient(to left, var(--plastic-right), #b9b7af);
-    transform-origin: right center;
-    transform: rotateY(-90deg);
-}
-
-/* Speaker grille near the front of each side: a grid of small holes */
-.monitor-rear-left::after,
-.monitor-rear-right::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    width: 28%;
-    height: 32%;
-    background-image: radial-gradient(circle, rgba(0, 0, 0, 0.4) 1px, transparent 1.5px);
-    background-size: 5px 5px;
-}
-
-.monitor-rear-left::after {
-    left: 10%;
-}
-
-.monitor-rear-right::after {
-    right: 10%;
-}
-
-.monitor-rear-top {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: var(--rear-depth);
-    background: linear-gradient(var(--plastic-top), #dad8d0);
-    transform-origin: center top;
-    transform: rotateX(-90deg);
-}
-
-/* --- Swivel stand: a short neck under the tube housing, on a grey plate
-   lying on top of the desktop case --- */
-.monitor-stand {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-}
-
-.monitor-neck {
-    left: 50%;
-    top: calc(100% + var(--term-chin));
-    width: calc(var(--term-size) * 0.45);
-    height: var(--term-stand);
-    background: linear-gradient(#a8a69e, var(--plastic-shade));
-    transform: translateX(-50%)
-        translateZ(calc((var(--shell-depth) + var(--rear-depth) * 0.3) * -1));
-}
-
-/* Lifted 1px off the desktop's top so the two don't flicker */
-.monitor-base {
-    left: 50%;
-    top: calc(100% + var(--term-chin) + var(--term-stand) - 1px);
-    width: calc(var(--term-size) * 0.8);
-    height: calc(var(--term-size) * 0.45);
-    background: #a9a8a2;
-    border-radius: calc(var(--term-size) * 0.04);
-    transform-origin: center top;
-    transform: translateX(-50%) translateZ(calc(var(--shell-depth) * -0.2))
-        rotateX(-90deg);
-}
-
-/* --- Desktop case under the monitor, its front just ahead of the screen --- */
-.pc-case {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + var(--term-chin) + var(--term-stand));
-    width: var(--pc-width);
-    height: var(--pc-height);
-    transform-style: preserve-3d;
-    transform: translateX(-50%) translateZ(calc(var(--term-size) * 0.03));
-}
-
-.pc-front {
-    inset: 0;
-    background: linear-gradient(var(--plastic-front), #d9d7cf);
-    border-radius: 3px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        inset 0 -3px 0 rgba(0, 0, 0, 0.08);
-}
-
-.pc-top {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: var(--pc-depth);
-    background: linear-gradient(var(--plastic-top), #e4e2db);
-    transform-origin: center top;
-    transform: rotateX(-90deg);
-}
-
-.pc-left,
-.pc-right {
-    top: 0;
-    width: var(--pc-depth);
-    height: 100%;
-}
-
-.pc-left {
-    left: 0;
-    background: linear-gradient(to right, var(--plastic-left), #c6c4bc);
-    transform-origin: left center;
-    transform: rotateY(90deg);
-}
-
-.pc-right {
-    right: 0;
-    background: linear-gradient(to left, var(--plastic-right), #b9b7af);
-    transform-origin: right center;
-    transform: rotateY(-90deg);
-}
-
-/* Air vent: a block of horizontal slits on the left */
-.pc-vent {
-    position: absolute;
-    left: 5%;
-    top: 25%;
-    width: 14%;
-    height: 50%;
-    background: repeating-linear-gradient(
-        rgba(0, 0, 0, 0.18) 0 1.5px,
-        transparent 1.5px 4px
-    );
-}
-
-/* Drive bays: a CD drive above a floppy drive */
-.pc-bay {
-    position: absolute;
-    left: 38%;
-    width: 36%;
-    background: #dddbd4;
-    border-radius: 2px;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12),
-        inset 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.pc-bay-cd {
-    top: 15%;
-    height: 30%;
-}
-
-.pc-bay-floppy {
-    top: 56%;
-    height: 26%;
-}
-
-/* The tray's seam, and the floppy's slot */
-.pc-bay::after {
-    content: "";
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    top: 50%;
-    height: 1.5px;
-    background: rgba(0, 0, 0, 0.3);
-}
-
-.pc-bay-floppy::after {
-    left: 22%;
-    right: 30%;
-    top: 40%;
-    height: 3px;
-    background: #3a3a38;
-    border-radius: 1px;
-}
-
-/* Power button on the right, with the power LED to its left */
-.pc-power {
-    position: absolute;
-    right: 7%;
-    top: 50%;
-    width: calc(var(--pc-height) * 0.24);
-    height: calc(var(--pc-height) * 0.24);
-    translate: 0 -50%;
-    border-radius: 3px;
-    background: #d2d0c9;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2),
-        0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-.pc-led {
-    position: absolute;
-    right: calc(7% + var(--pc-height) * 0.36);
-    top: 50%;
-    width: 4px;
-    height: 4px;
-    translate: 0 -50%;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 5px var(--accent);
+/* Still lines with reduced motion (the boot is skipped too, in CrtMonitor.js) */
+@media (prefers-reduced-motion: reduce) {
+  .CrtMonitor-scanlines {
+    animation: none;
+  }
 }
 
 /* --- Unplugged cable, winding down behind the "Elsewhere" links ---
@@ -576,7 +230,8 @@
     position: absolute;
     z-index: -1;
     top: 70%;
-    left: 40%;
+    /* Starts behind the foot and swings right of the "Elsewhere" text below */
+    left: 52%;
     right: 0;
     height: var(--cable-length, 300px);
     pointer-events: none;
@@ -593,7 +248,7 @@
 .Bio-cable-wire path {
     fill: none;
     stroke: #3a3a3a;
-    stroke-width: 4px;
+    stroke-width: 6px;
     stroke-linecap: round;
     /* The SVG stretches to fit; this keeps the cable the same thickness */
     vector-effect: non-scaling-stroke;
@@ -604,15 +259,15 @@
     position: absolute;
     top: 100%;
     left: 78%;
-    width: 24px;
-    height: 36px;
+    width: 36px;
+    height: 54px;
     translate: -50% 0;
     overflow: visible;
 }
 
 .Bio-cable-wire .cable-sheen {
     stroke: #5e5e5e;
-    stroke-width: 1px;
+    stroke-width: 1.5px;
 }
 
 .plug-relief {
@@ -625,130 +280,16 @@
     stroke-width: 1;
 }
 
-.plug-grip {
-    fill: #1c1c1c;
+/* The lip, a shade darker than the body so the two read apart */
+.plug-flange {
+    fill: #242424;
+    stroke: #4a4a4a;
+    stroke-width: 1;
 }
 
 /* Nickel-plated prongs */
 .plug-prong {
     fill: #c4c7cc;
-}
-
-.mini-terminal {
-    width: var(--term-size);
-    height: var(--term-size);
-    background-color: black;
-    border-radius: 15px;
-    padding: 10px;
-    box-sizing: border-box;
-    white-space: pre;
-    font-family: monospace;
-    border: #2a2a28 3px solid;
-    border-radius: 1rem;
-    padding: var(--term-gap);
-    overflow: hidden;
-    position: relative;
-    /* Own stacking context, so .screen-overlay's z-index: -1 (which carries the
-       text) stays in front of this black background */
-    z-index: 0;
-    /* Just in front of the case's front face, so the two don't flicker */
-    transform: translateZ(1px);
-    /* Recessed inner bezel: a shaded step down from the case to the glass */
-    box-shadow: 0 0 0 calc(var(--term-bezel) * 0.2) #c4c2ba,
-        0 0 0 calc(var(--term-bezel) * 0.32) #ecebe5;
-}
-
-/* Curved glass: darker towards the edges, with a faint reflection top left */
-.mini-terminal::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    background: radial-gradient(ellipse 70% 50% at 30% 18%, rgba(255, 255, 255, 0.07), transparent 70%);
-    box-shadow: inset 0 0 calc(var(--term-size) * 0.08) rgba(0, 0, 0, 0.6);
-    pointer-events: none;
-}
-
-.terminal-wrapper-content {
-    /* Terminal size minus its 3px borders, this box's 1px borders and margins */
-    height: calc(var(--term-size) - 8px - 2 * var(--term-gap));
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    font-weight: bold;
-    border: 1px solid var(--main-bg-inverse);
-    border-radius: 0.6rem;
-    margin: var(--term-gap);
-  }
-
-  .terminal-content {
-    /* Decorative: can't be selected/highlighted, and clicks pass through to
-       the terminal behind it (the tilt still follows the pointer) */
-    -webkit-user-select: none;
-    user-select: none;
-    pointer-events: none;
-    /* Scales with the terminal so the ASCII logo always fits */
-    font-size: calc(var(--term-size) * 0.048);
-  }
-
-  @keyframes pan-overlay {
-    from {
-      background-position: 0 0;
-    }
-    
-    to {
-      background-position: 0px -9px;
-    }
-  }
-
-  .screen-overlay {    
-    /* Kept in a variable so the boot sequence can switch the scanlines off and on */
-    --scanlines: linear-gradient(
-        var(--secondary-bg-inverse),
-        var(--secondary-bg-inverse) 3px,
-      transparent 3px,
-      transparent 9px
-    );
-    background-image: var(--scanlines);
-    background-size: 100% 9px;
-    min-height: 100%;
-    width: 100%;
-    animation: pan-overlay 0.3s infinite linear;
-    position: absolute;
-    z-index: -1;
-    left: 0px;
-    top: 0px;
-  }
-
-/* Boot sequence (phases set in Bio.js) */
-/* The logo stays hidden until it types out */
-.mini-terminal.is-booting .terminal-content,
-.mini-terminal.is-flicker .terminal-content {
-  visibility: hidden;
-}
-
-.mini-terminal.is-booting .screen-overlay {
-  background-image: none;
-}
-
-.mini-terminal.is-flicker .screen-overlay {
-  animation: pan-overlay 0.3s infinite linear,
-    /* Duration must match FLICKER_MS in Bio.js */
-    scanlines-flicker 0.7s step-end;
-}
-
-/* step-end holds each value until the next keyframe, giving hard on/off cuts */
-@keyframes scanlines-flicker {
-  0%   { background-image: var(--scanlines); }
-  8%   { background-image: none; }
-  18%  { background-image: var(--scanlines); }
-  26%  { background-image: none; }
-  44%  { background-image: var(--scanlines); }
-  52%  { background-image: none; }
-  64%  { background-image: var(--scanlines); }
-  100% { background-image: var(--scanlines); }
 }
 
 .Bio-body {
@@ -776,7 +317,7 @@
 }
 
 .Bio-mongodb:hover {
-  color: #00ed64;
+  color: #016548;
   /* 32px is the largest cursor size browsers reliably accept */
   cursor: url("../../images/mongodb-leaf.png") 16 1, auto;
 }
@@ -851,7 +392,7 @@
 .Bio-role {
   font-family: var(--font-mono);
   font-size: 14px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .Bio-location {
@@ -859,12 +400,11 @@
   color: var(--text-muted);
 }
 
+/* A plain label in the body face, a step smaller than the links it heads */
 .Bio-elsewhere-label {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .Bio-elsewhere-links {
@@ -883,7 +423,7 @@
   font-family: var(--font-mono);
   font-size: 14px;
   text-decoration: none;
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1.5px solid var(--accent);
   border-radius: 6px;
   padding: 12px 18px;
@@ -896,6 +436,12 @@
 @media (max-width: 800px) {
   .Bio-terminal {
     display: none;
+  }
+
+  /* With the monitor gone there's nothing beside the headline to make room
+     for, so the bio follows it closely */
+  .Bio-top {
+    padding: 32px 0;
   }
 
   /* With the terminal gone, the headline spans the full width */

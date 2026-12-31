@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react";
-import { eras, objects, asides, ending, EGG_URL } from "../../pages/Now/nowData";
-import { buildTimeline } from "./timelineLayout";
+import {
+  eras,
+  objects,
+  asides,
+  ending,
+  EGG_URL,
+} from "../../pages/Now/nowData";
+import { buildTimeline, NOW_GAP } from "./timelineLayout";
 import { useTimelineScroll } from "./useTimelineScroll";
 import TimelineHud from "./TimelineHud";
 import EggVideo from "./EggVideo";
@@ -12,32 +18,39 @@ const timeline = buildTimeline(eras, objects, asides);
 const lastEra = timeline[timeline.length - 1];
 const lastItem = lastEra.items[lastEra.items.length - 1];
 
-// Things from the past (the first iPhone, a T. rex…) at their exact date in
+// Things from the past (the first website, a T. rex…) at their exact date in
 // the gap after an entry: a picture with its name and date, on the other side
 // of the line from the entry, each at its own spot across that side and its
 // own size (x and size, from timelineLayout.js), nudged up or down from its
 // date (shift) only where it would otherwise overlap something. An entry's or milestone's own
 // picture is `bare`: smaller, and without a caption, since its text is beside it.
+// On phones all of them join the reading flow instead, as a row of small
+// cards after the entry's text (Timeline.css), so a bare picture shows its
+// name there: it's no longer next to its text. One with its own size
+// (`is-sized`, imageWidth in nowData.js: a logo, say), if it's an entry's own
+// uncaptioned picture, keeps that size there
+// and stays uncaptioned.
 const TimelineObjects = ({ objects }) => (
   <ul className="Timeline-objects">
     {objects.map((object) => (
       <li
         key={object.name}
-        className={`Timeline-object${object.bare ? " is-bare" : ""}`}
+        className={`Timeline-object${object.bare ? " is-bare" : ""}${object.width ? " is-sized" : ""}${object.side ? ` on-${object.side}` : ""}`}
         style={{
           "--top": `${object.top}px`,
           "--x": object.x,
           "--size": `${object.size}px`,
           "--shift": `${object.shift}px`,
+          // Placed by its entry (imageSpot): may come closer to the line on
+          // the left too (Timeline.css)
+          ...(object.spot != null && { "--clearance": "60px" }),
         }}
       >
         <span className="Timeline-object-card">
           <ObjectImage src={object.image} />
-          {!object.bare && (
-            <>
-              <span className="Timeline-object-name">{object.name}</span>
-              <span className="Timeline-object-when">{object.when}</span>
-            </>
+          <span className="Timeline-object-name">{object.name}</span>
+          {!object.bare && object.when && (
+            <span className="Timeline-object-when">{object.when}</span>
           )}
         </span>
       </li>
@@ -52,7 +65,9 @@ const ObjectImage = ({ src }) => {
   return (
     <span className="Timeline-object-image">
       {missing ? (
-        src && <span className="Timeline-object-file">{src.split("/").pop()}</span>
+        src && (
+          <span className="Timeline-object-file">{src.split("/").pop()}</span>
+        )
       ) : (
         // Lazy, so pictures far down the timeline only load as you scroll
         // towards them
@@ -62,8 +77,8 @@ const ObjectImage = ({ src }) => {
   );
 };
 
-// Lines that talk to you as you scroll ("No one you've ever met was alive
-// yet") and comparisons with how far you've come ("You've scrolled back 100
+// Lines that talk to you as you scroll ("Every human who ever lived is above
+// you now") and comparisons with how far you've come ("You've scrolled back 100
 // human lifetimes"), centred across the line at their date
 const TimelineAsides = ({ asides }) => (
   <div className="Timeline-asides">
@@ -99,7 +114,9 @@ const TimelineRuler = ({ ticks, markers }) => (
         className={`Timeline-tick${tick.label ? " is-major" : ""}`}
         style={{ top: `${tick.top}px` }}
       >
-        {tick.label && <span className="Timeline-tick-label">{tick.label}</span>}
+        {tick.label && (
+          <span className="Timeline-tick-label">{tick.label}</span>
+        )}
       </span>
     ))}
   </div>
@@ -160,7 +177,8 @@ const Timeline = () => {
 
   // Plays the story over the page, unless you asked for a new tab or window
   const openEgg = (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
+      return;
     event.preventDefault();
     setEggOpen(true);
   };
@@ -173,16 +191,22 @@ const Timeline = () => {
     >
       {/* Fixed star field that fades in the deeper you scroll */}
       <div className="Timeline-stars" aria-hidden="true" />
-      <div className="section-heading">
-        <h2 className="section-title" id="timeline-title">
+      <div className="Timeline-track" style={{ "--now-gap": `${NOW_GAP}px` }}>
+        {/* Today, at the top of the line, a little above the first entry
+            (dated this year). On the Now page, the line branches up from here
+            into the columns above (NowBranches.js). */}
+        <div className="Timeline-now">
+          <span className="Timeline-now-label">Now</span>
+        </div>
+        {/* The section's heading, as a waypoint on the line between today
+            and the first entry */}
+        <h2 className="Timeline-title" id="timeline-title">
           How I got here
         </h2>
-        <p className="Timeline-hint">Keep scrolling. It goes back a while.</p>
-      </div>
-      <div className="Timeline-track">
         {/* A beam of light behind the line: two sharp edges of light from the
             window's sides today, closing in all the way down to a point at
-            the Big Bang, with a faint glow between them. Stretched to fit
+            the Big Bang, with a faint wash of light between them, changing
+            colour as you go back (useTimelineScroll). Stretched to fit
             (viewBox 0–100 both ways); useTimelineScroll sizes it and moves
             the point onto the line (the data-apex x's). */}
         <svg
@@ -191,18 +215,27 @@ const Timeline = () => {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <polygon className="Timeline-light-fill" points="0,0 100,0 50,100" data-apex />
+          <polygon
+            className="Timeline-light-fill"
+            points="0,0 100,0 50,100"
+            data-apex
+          />
           {[0, 100].map((x) => (
-            <React.Fragment key={x}>
-              <line className="Timeline-light-glow" x1={x} y1="0" x2="50" y2="100" data-apex />
-              <line className="Timeline-light-edge" x1={x} y1="0" x2="50" y2="100" data-apex />
-            </React.Fragment>
+            <line
+              key={x}
+              className="Timeline-light-edge"
+              x1={x}
+              y1="0"
+              x2="50"
+              y2="100"
+              data-apex
+            />
           ))}
         </svg>
         {timeline.map((era) => (
           <div className="Timeline-era" key={era.label}>
-            {/* No visible heading (the side nav names the eras), so the
-                list carries the era's name for screen readers */}
+            {/* No visible heading, so the list carries the era's name for
+                screen readers */}
             <ol className="Timeline-items" aria-label={era.label}>
               {era.items.map((item) => {
                 const isBang = item === lastItem;
@@ -210,7 +243,9 @@ const Timeline = () => {
                   <li
                     key={item.when}
                     className={item.side === "left" ? "is-left" : undefined}
-                    style={item.gap ? { "--span": `${item.gap.span}px` } : undefined}
+                    style={
+                      item.gap ? { "--span": `${item.gap.span}px` } : undefined
+                    }
                   >
                     {item.gap?.rock && <TimelineRock rock={item.gap.rock} />}
                     {item.stretch && <TimelineStretch stretch={item.stretch} />}
@@ -224,6 +259,21 @@ const Timeline = () => {
                       )}
                       <span className="Timeline-when">{item.when}</span>
                       <span className="Timeline-what">
+                        {/* Its picture just above its title (imageAbove) */}
+                        {item.image && item.imageAbove && (
+                          <img
+                            className="Timeline-what-image"
+                            src={item.image}
+                            alt=""
+                            loading="lazy"
+                            style={{
+                              ...(item.imageWidth != null && { "--image-width": `${item.imageWidth}px` }),
+                              ...(item.imageInset != null && { "--image-inset": `${item.imageInset}px` }),
+                              ...(item.imageGap != null && { "--image-gap": `${item.imageGap}px` }),
+                              ...(item.imageTilt != null && { "--image-tilt": `${item.imageTilt}deg` }),
+                            }}
+                          />
+                        )}
                         {item.what}
                         {item.detail && (
                           <span className="Timeline-detail">{item.detail}</span>
@@ -231,7 +281,9 @@ const Timeline = () => {
                       </span>
                     </div>
                     {item.stretch && (
-                      <TimelineMilestones milestones={item.stretch.milestones} />
+                      <TimelineMilestones
+                        milestones={item.stretch.milestones}
+                      />
                     )}
                     {item.gap && (
                       <TimelineRuler
@@ -253,14 +305,8 @@ const Timeline = () => {
         ))}
       </div>
       {/* Past the beginning of time: a few lines alone in the darkness, a
-          question, the egg, then the way home. Lines fade in as they arrive
-          (useTimelineScroll). */}
+          question, the egg, then the way home. */}
       <div className="Timeline-void">
-        {ending.before.map((line) => (
-          <p key={line} className="Timeline-ending-line">
-            {line}
-          </p>
-        ))}
         <p className="Timeline-ending-line is-question">{ending.question}</p>
         <div className="Timeline-ending-line Timeline-egg-wrap">
           <a
@@ -273,7 +319,11 @@ const Timeline = () => {
             {/* The glowing egg: rays and a halo behind the egg picture */}
             <span className="Timeline-egg-art" aria-hidden="true">
               <span className="Timeline-egg-rays" />
-              <img className="Timeline-egg-image" src="/timeline/egg.png" alt="" />
+              <img
+                className="Timeline-egg-image"
+                src="/timeline/egg.png"
+                alt=""
+              />
             </span>
             <span className="Timeline-egg-label" aria-hidden="true">
               {ending.egg.title}
@@ -284,11 +334,6 @@ const Timeline = () => {
         {/* Once this is reached the fixed controls step aside, so the page
             ends on its own button */}
         <div className="Timeline-ending-after">
-          {ending.after.map((line) => (
-            <p key={line} className="Timeline-ending-line">
-              {line}
-            </p>
-          ))}
           <div className="Timeline-ending-line">
             <button type="button" className="Timeline-ride" onClick={rideToNow}>
               ↑ Back to now
@@ -302,7 +347,7 @@ const Timeline = () => {
         videoId={ending.egg.videoId}
         title={`${ending.egg.title}: ${ending.egg.credit}`}
       />
-      <TimelineHud eras={timeline} hud={hud} sectionRef={sectionRef} />
+      <TimelineHud hud={hud} />
     </section>
   );
 };

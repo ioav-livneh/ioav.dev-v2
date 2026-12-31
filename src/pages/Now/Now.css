@@ -1,4 +1,4 @@
-/* position + z-index keep the page above the #blur layer (z-index 2) */
+/* At the same level as the page's sections (z-index 3, App.css) */
 .Now-intro {
   position: relative;
   z-index: 3;
@@ -16,27 +16,104 @@
   letter-spacing: -0.02em;
 }
 
-/* Three columns side by side, stacking when there isn't room */
+.Now-byline {
+  font-size: 15px;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+/* The page's own box, for the branches drawn over it (NowBranches.js) */
+.Now {
+  position: relative;
+}
+
+/* Three equal columns side by side with room for all three. Narrower, they
+   stack, indented 32px for the
+   timeline's line, which runs down their left edge with a point at each
+   title (NowBranches.js). The space under them holds the branches. */
 .Now-columns {
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  grid-template-columns: 1fr;
   gap: 56px 40px;
-  padding-bottom: 96px;
+  padding-bottom: 136px;
+}
+
+@media (min-width: 960px) {
+  .Now-columns {
+    /* minmax(0, …): equal however long their content (titles, track names) */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 959px) {
+  /* Stacked, the line just carries on down, with no fan to make room for */
+  .Now-columns {
+    padding-bottom: 72px;
+  }
+
+  .Now-column {
+    padding-left: 32px;
+  }
+}
+
+/* The footer on this page carries on from the dark the timeline ends in,
+   instead of the light page colour: black out to the window's edges, with
+   light text. (The footer is shared by every page; this is only while the
+   Now page is showing.) */
+.Layout-page:has(.Now) .Footer {
+  --text-muted: #9a958e;
+  border-top-color: rgb(255 255 255 / 0.08);
+  color: var(--text-muted);
+}
+
+.Layout-page:has(.Now) .Footer::before {
+  content: "";
+  position: absolute;
+  /* -1px up: behind the footer's top border too, which would otherwise show
+     the light page through it */
+  inset: -1px calc(50% - 50vw) 0;
+  z-index: -1;
+  background: #000;
+}
+
+/* The timeline's line branching out of its "Now" dot into the columns:
+   hairlines like the line itself, ending in points like its dots. Over the
+   sections (z-index 3), which only ever sit beside it. */
+.NowBranches {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.NowBranches-line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+
+.NowBranches-point {
+  fill: var(--text-soft);
 }
 
 .Now-column {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  /* As tall as its own content, not stretched to the tallest column: so it
+     resizes as its books or tracks load, and the branch under it (measured
+     on each resize, NowBranches.js) moves down with them */
+  align-self: start;
   /* Lets long titles truncate instead of widening the column */
   min-width: 0;
 }
 
 .Now-column-title {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.35rem;
@@ -48,8 +125,6 @@
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -100,27 +175,19 @@
   gap: 12px;
 }
 
+/* Plain bullets, hanging just outside the text */
 .Now-goals {
-  list-style: none;
   margin: 0;
-  padding: 0;
+  padding-left: 1.1em;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font-size: 16px;
+  gap: 12px;
+  font-size: 15px;
   color: var(--text-soft);
 }
 
-.Now-goals li {
-  position: relative;
-  padding-left: 22px;
-}
-
-.Now-goals li::before {
-  content: "→";
-  position: absolute;
-  left: 0;
-  color: var(--accent);
+.Now-goals li::marker {
+  color: var(--text-muted);
 }
 
 /* Reading */
@@ -188,7 +255,7 @@
 }
 
 .Now-track.is-current .Now-item-title {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The play/pause icon sits over the album art, shown on hover and on the
@@ -227,15 +294,28 @@
   opacity: 1;
 }
 
+/* Touch screens can't hover to find out a row plays: show the icon softly
+   all the time there */
+@media (hover: none) {
+  .Now-track-icon {
+    opacity: 1;
+    background: rgb(0 0 0 / 0.35);
+  }
+}
+
 /* Spotify's player: collapsed until a track is played, then slides open */
+/* While collapsed it takes back the column's gap too, so the track list
+   starts level with the book list beside it */
 .Now-player {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease;
+  margin-top: -20px;
+  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease;
 }
 
 .Now-player.is-open {
   grid-template-rows: 1fr;
+  margin-top: 0;
 }
 
 .Now-player > * {

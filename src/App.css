@@ -1,25 +1,27 @@
 /* Design tokens (from the ioav.dev home mockup) */
 :root {
-  --bg: #0b1c20;
-  --surface: #10262b;
-  --line: #1f3a40;
-  --line-strong: #2a474d;
-  --line-dashed: #35555c;
-  --text: #e8f1ef;
-  --text-soft: #c3d3d0;
-  --text-muted: #93a9a6;
-  --accent: #4ade80;
-  --cyan: #2dd4e0;
+  /* The page colour. --bg is normally the same, but sections can override
+     it (the Now page's timeline darkens it as you scroll); --bg-page stays. */
+  --bg-page: #f7f6f2;
+  --bg: var(--bg-page);
+  /* Cards and panels: a step darker than the page */
+  --surface: #efede6;
+  --line: #e2dfd6;
+  --line-strong: #ccc8bc;
+  --line-dashed: #b8b3a6;
+  /* Ink, tinted towards teal (15:1, 9:1 and 5.5:1 on the page) */
+  --text: #172123;
+  --text-soft: #3a4648;
+  --text-muted: #5b6668;
+  --accent: #1d763e;
+  --accent-text: #1d763e;
+  --accent-on-dark: #7be3a1;
+  /* The accent as text (and icons) on the light page: the same green, dark enough
+     to read (5.2:1 on the page, 4.8:1 on cards); #4ed37f is only 1.8:1 */
+  --cyan: var(--accent);
   --font-sans: Inter, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-display: "Space Grotesk", Inter, sans-serif;
-
-  /* Used by the mini terminal */
-  --main-bg-inverse: #f0eee529;
-  --secondary-bg-inverse: #f0eee538;
-  --main-text: #EEFFFF;
-  --color2-text: var(--accent); 
-  /* --color2-text: #C3E88D; */
 }
 
 /* In-page links (#work, #ideas…) stop below the sticky navbar instead of
@@ -60,12 +62,13 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Shared section pieces */
 .section {
-  /* Sits above the #blur layer (z-index 2) so text stays sharp */
+  /* Its own stacking context, so what a section draws behind itself (the
+     timeline's full-width background) stays inside it */
   position: relative;
   z-index: 3;
   display: flex;

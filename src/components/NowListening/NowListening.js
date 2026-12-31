@@ -22,7 +22,13 @@ const NowListening = () => {
       <h2 className="Now-column-title" id="now-listening">
         Listening
       </h2>
-      <p className="Now-subtitle">Top tracks this month</p>
+      <p className="Now-subtitle">
+        Top tracks this month pulled live from the{" "}
+        <a href="https://developer.spotify.com/documentation/web-api">
+          Spotify API
+        </a>
+      </p>
+
       {status === "loading" && <p className="Now-note">Loading…</p>}
       {status === "error" && (
         <p className="Now-note">Couldn’t reach Spotify right now.</p>
@@ -86,13 +92,6 @@ const NowListening = () => {
           })}
         </ol>
       )}
-      <p className="Now-source">
-        Pulled live from the{" "}
-        <a href="https://developer.spotify.com/documentation/web-api">
-          Spotify API
-        </a>
-        .
-      </p>
     </section>
   );
 };

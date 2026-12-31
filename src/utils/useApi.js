@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const TIMEOUT_MS = 8000;
+
 // Fetches JSON from one of the site's /api functions.
 // Returns { status: "loading" | "ready" | "error", data }.
 export function useApi(url) {
@@ -7,6 +9,13 @@ export function useApi(url) {
 
   useEffect(() => {
     const controller = new AbortController();
+    // A request that hangs gives up after a while and shows the error state,
+    // rather than "Loading…" forever
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, TIMEOUT_MS);
 
     fetch(url, { signal: controller.signal })
       .then((response) => {
@@ -20,11 +29,16 @@ export function useApi(url) {
       })
       .then((data) => setState({ status: "ready", data }))
       .catch((error) => {
-        if (error.name === "AbortError") return; // component went away
+        // Aborted because the component went away: nothing to show
+        if (error.name === "AbortError" && !timedOut) return;
         setState({ status: "error", data: null });
-      });
+      })
+      .finally(() => clearTimeout(timer));
 
-    return () => controller.abort();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [url]);
 
   return state;

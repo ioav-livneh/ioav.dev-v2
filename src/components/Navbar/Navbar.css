@@ -11,7 +11,6 @@
   align-items: center;
   gap: 12px 32px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 /* Slid up out of view while you scroll down (is-hidden, from Navbar.js).
@@ -29,7 +28,7 @@
 
 /* Frosted backdrop stretching the full window width (the navbar itself is
    only as wide as the page column), so content scrolling underneath fades
-   out behind it while the glow still shows through */
+   out behind it */
 .Navbar::before {
   content: "";
   position: absolute;
@@ -90,7 +89,7 @@
   align-items: center;
   gap: 8px 24px;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .Navbar-links a {
@@ -100,6 +99,29 @@
 
 .Navbar-links .Bio-resume {
   padding: 6px 14px;
+}
+
+/* Phones: tighter, so all five fit on one row instead of leaving Resume
+   alone on a second. Each link keeps a 44px-tall tap area. */
+@media (max-width: 480px) {
+  /* Less room between the logo and the links, so the 16px links still fit
+     beside it at 360px */
+  .Navbar {
+    column-gap: 12px;
+  }
+
+  .Navbar-links {
+    gap: 8px 2px;
+  }
+
+  .Navbar-links a {
+    padding: 13px 7px;
+  }
+
+  .Navbar-links .Bio-resume {
+    margin-left: 6px;
+    padding: 6px 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

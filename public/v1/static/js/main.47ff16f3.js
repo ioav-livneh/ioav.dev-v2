@@ -12543,7 +12543,7 @@
           name: "Ioav Livneh",
           tagline: "web developer & former Solutions Architect at MongoDB.",
           status: "Open to developer and bootcamp roles.",
-          location: "Based in Barcelona, Spain \ud83d\udccd",
+          location: "Based in Valencia, Spain \ud83d\udccd",
         },
         p = [
           "<p className='color2 summary'>\n  <span className='label'>"
@@ -13707,13 +13707,11 @@
           null
         );
       }
-      (t
-        .createRoot(document.getElementById("root"))
-        .render(
-          (0, F.jsxs)(e.StrictMode, {
-            children: [(0, F.jsx)(oe, {}), (0, F.jsx)(ve, {})],
-          }),
-        ),
+      (t.createRoot(document.getElementById("root")).render(
+        (0, F.jsxs)(e.StrictMode, {
+          children: [(0, F.jsx)(oe, {}), (0, F.jsx)(ve, {})],
+        }),
+      ),
         le());
     })());
 })();
