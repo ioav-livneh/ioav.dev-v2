@@ -221,7 +221,9 @@
   content: "";
   position: absolute;
   top: calc(0.55em + 4.5px);
-  bottom: 20px;
+  /* Down to the Big Bang's dot and no further (--light-height, from
+     useTimelineScroll.js) */
+  height: calc(var(--light-height, 100% - 20px) - 0.55em - 4.5px);
   left: var(--line-x);
   width: 1px;
   background: var(--line-strong);
@@ -645,7 +647,7 @@ li.is-left > .Timeline-row .Timeline-what-image {
   --object-w: var(--object-img);
 }
 
-/* Its name is only shown on phones, where it no longer sits beside its text */
+/* Its name would only repeat the text it goes with */
 .Timeline-object.is-bare .Timeline-object-name {
   display: none;
 }
@@ -1272,20 +1274,11 @@ li.is-left > .Timeline-row .Timeline-what-image {
     left: calc(100% + 10px);
   }
 
-  /* Milestones stack in a list under the entry instead of sitting on the
-     scale, since the entry's text wraps onto more lines here */
-  .Timeline-milestones {
-    position: static;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 14px;
-  }
-
+  /* Milestones keep their dates here too, with the dot level with their
+     first line, since the text wraps onto more lines. Moved down only as far
+     as it takes to clear what's above (--phone-top, useTimelineScroll.js). */
   .Timeline-milestone {
-    position: relative;
-    top: auto;
+    top: var(--phone-top, calc(var(--top) - 0.7em));
     translate: none;
     padding-left: 32px;
   }
@@ -1295,9 +1288,9 @@ li.is-left > .Timeline-row .Timeline-what-image {
   }
 
   /* No room for pictures beside the text, which takes the whole column.
-     An entry's or milestone's own picture (bare) follows its text in the
-     reading flow, as a row of small captioned cards after the entry and its
-     milestones. Things from the past keep their place on the time scale, in
+     An entry's own picture (bare) follows its text in the reading flow, as a
+     small uncaptioned card; a milestone's goes just above the milestone.
+     Things from the past keep their place on the time scale, in
      the text column, moved down only as far as it takes to clear the text
      and asides above them (--phone-top, set by useTimelineScroll.js). The
      entry grows to fit either, as it does for long text. */
@@ -1316,7 +1309,7 @@ li.is-left > .Timeline-row .Timeline-what-image {
     padding-left: 32px;
   }
 
-  .Timeline-objects:not(:has(.is-bare)) {
+  .Timeline-objects:not(:has(.is-bare:not([data-milestone]))) {
     margin-bottom: 0;
   }
 
@@ -1329,8 +1322,7 @@ li.is-left > .Timeline-row .Timeline-what-image {
     height: auto;
   }
 
-  .Timeline-object.is-bare {
-    --object-w: calc(var(--object-img) + 20px);
+  .Timeline-object.is-bare:not([data-milestone]) {
     position: relative;
     top: auto;
     left: auto;
@@ -1345,19 +1337,10 @@ li.is-left > .Timeline-row .Timeline-what-image {
     font-size: 12px;
   }
 
-  .Timeline-object.is-bare .Timeline-object-name {
-    display: block;
-  }
-
-  /* An entry's own picture given its own size (a logo, say) keeps it,
-     uncaptioned. A captioned one given a size shrinks and keeps its caption
-     like the rest. */
+  /* An entry's own picture given its own size (a logo, say) keeps it. A
+     captioned one given a size shrinks like the rest. */
   .Timeline-object.is-bare.is-sized {
     --object-img: var(--size);
-  }
-
-  .Timeline-object.is-bare.is-sized .Timeline-object-name {
-    display: none;
   }
 
   /* No room left of the line for the tick years */

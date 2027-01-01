@@ -250,7 +250,8 @@ export function useTimelineScroll(sectionRef) {
       // is across it, in the SVG's 0–100 units.
       const width = light.getBoundingClientRect().width;
       const apex = (((lineX + (width - trackWidth) / 2) / width) * 100).toFixed(3);
-      light.style.setProperty("--light-height", `${height}px`);
+      // On the track, since the line itself ends there too (Timeline.css)
+      track.style.setProperty("--light-height", `${height}px`);
       apexShapes.forEach((shape) => {
         if (shape.tagName === "polygon") {
           shape.setAttribute("points", `0,0 100,0 ${apex},100`);
@@ -277,25 +278,31 @@ export function useTimelineScroll(sectionRef) {
     // while staying below its entry's text, milestones and own pictures, the
     // picture before it, and any aside it would cover. If the last one would
     // run into the next entry, the entry grows (--phone-min).
+    // Milestones go at their dates the same way, each with its own picture
+    // just above it.
     const PHONE_PICTURE_GAP = 20;
+    const PHONE_MILESTONE_GAP = 6;
+    // From the top of a milestone's text to its dot (0.7em, Timeline.css)
+    const PHONE_MILESTONE_DOT = 10.5;
     const entries = [...section.querySelectorAll(".Timeline-items > li")]
       .map((li) => ({
         li,
+        milestones: [...li.querySelectorAll(":scope > .Timeline-milestones > .Timeline-milestone")],
         pictures: [
           ...li.querySelectorAll(":scope > .Timeline-objects > .Timeline-object:not(.is-bare)"),
         ],
       }))
-      .filter((entry) => entry.pictures.length > 0);
+      .filter((entry) => entry.pictures.length > 0 || entry.milestones.length > 0);
     const placePhonePictures = () => {
       entries.forEach(({ li, pictures }) => {
         li.style.removeProperty("--phone-min");
         pictures.forEach((picture) => picture.style.removeProperty("--phone-top"));
       });
       if (!narrow.matches) return;
-      entries.forEach(({ li, pictures }) => {
+      entries.forEach(({ li, milestones, pictures }) => {
         const liTop = li.getBoundingClientRect().top;
         const above = li.querySelectorAll(
-          ":scope > .Timeline-row, :scope > .Timeline-milestones, :scope > .Timeline-objects > .is-bare",
+          ":scope > .Timeline-row, :scope > .Timeline-objects > .is-bare:not([data-milestone])",
         );
         let floor =
           Math.max(0, ...[...above].map((element) => element.getBoundingClientRect().bottom - liTop)) +
@@ -312,6 +319,23 @@ export function useTimelineScroll(sectionRef) {
             return [box.top - liTop, box.bottom - liTop];
           })
           .sort((a, b) => a[0] - b[0]);
+        milestones.forEach((milestone, index) => {
+          const picture = li.querySelector(
+            `:scope > .Timeline-objects > [data-milestone="${index}"]`,
+          );
+          const room = picture ? picture.offsetHeight + PHONE_PICTURE_GAP / 2 : 0;
+          const height = room + milestone.offsetHeight;
+          const date = DOT_OFFSET + parseFloat(milestone.style.getPropertyValue("--top"));
+          let top = Math.max(date - PHONE_MILESTONE_DOT - room, floor);
+          asides.forEach(([asideTop, asideBottom]) => {
+            if (top < asideBottom + 12 && top + height > asideTop - 12) top = asideBottom + 12;
+          });
+          picture?.style.setProperty("--phone-top", `${Math.round(top)}px`);
+          // Milestones are placed from the entry's dot, not its top
+          milestone.style.setProperty("--phone-top", `${Math.round(top + room - DOT_OFFSET)}px`);
+          floor =
+            top + height + (index < milestones.length - 1 ? PHONE_MILESTONE_GAP : PHONE_PICTURE_GAP);
+        });
         pictures.forEach((picture) => {
           const height = picture.offsetHeight;
           const date = DOT_OFFSET + parseFloat(picture.style.getPropertyValue("--top"));
@@ -419,7 +443,7 @@ export function useTimelineScroll(sectionRef) {
       const scaleTops = scaleMarkers.map((marker) => marker.getBoundingClientRect().top);
       const milestoneDots = milestones.map((milestone) => {
         const rect = milestone.getBoundingClientRect();
-        return rect.top + rect.height / 2;
+        return rect.top + (narrow.matches ? PHONE_MILESTONE_DOT : rect.height / 2);
       });
       const endingAfterTop = endingAfter.getBoundingClientRect().top;
       const sectionTop = section.getBoundingClientRect().top;

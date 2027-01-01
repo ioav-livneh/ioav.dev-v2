@@ -85,6 +85,9 @@ const roundTo = (n, step) => Math.round(n / step) * step;
 // more exact than it is: "1987", "1540", "30 AD", "3800 BC",
 // "40 million years ago"
 export function formatMoment(yearsAgo) {
+  // Still in steps of 0.1 past 10 billion, so it counts up to the Big Bang's
+  // 13.8 rather than rounding past it to 14
+  if (yearsAgo >= 1e10) return `${Number((yearsAgo / 1e9).toFixed(1))} billion years ago`;
   if (yearsAgo >= 10000) return `${formatSpan(yearsAgo)} ago`;
   const year = THIS_YEAR - yearsAgo;
   if (yearsAgo < 300) return `${Math.round(year)}`;
@@ -402,8 +405,11 @@ export function buildTimeline(eras, objects = [], asides = []) {
         ]
       : []),
     ...(item.milestones ?? [])
+      .map((milestone, index) => ({ ...milestone, index }))
       .filter((milestone) => milestone.image)
       .map((milestone) => ({
+        // Which milestone it belongs to, so phones can keep them together
+        milestone: milestone.index,
         name: milestone.what,
         year: milestone.year,
         image: milestone.image,

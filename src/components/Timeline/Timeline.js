@@ -25,17 +25,17 @@ const lastItem = lastEra.items[lastEra.items.length - 1];
 // date (shift) only where it would otherwise overlap something. An entry's or milestone's own
 // picture is `bare`: smaller, and without a caption, since its text is beside it.
 // On phones all of them join the reading flow instead, as a row of small
-// cards after the entry's text (Timeline.css), so a bare picture shows its
-// name there: it's no longer next to its text. One with its own size
-// (`is-sized`, imageWidth in nowData.js: a logo, say), if it's an entry's own
-// uncaptioned picture, keeps that size there
-// and stays uncaptioned.
+// cards after the entry's text (Timeline.css), except a milestone's, which goes
+// just above it at its date. A bare picture with its own size
+// (`is-sized`, imageWidth in nowData.js: a logo, say) keeps that size there;
+// the rest shrink.
 const TimelineObjects = ({ objects }) => (
   <ul className="Timeline-objects">
     {objects.map((object) => (
       <li
         key={object.name}
         className={`Timeline-object${object.bare ? " is-bare" : ""}${object.width ? " is-sized" : ""}${object.side ? ` on-${object.side}` : ""}`}
+        data-milestone={object.milestone}
         style={{
           "--top": `${object.top}px`,
           "--x": object.x,

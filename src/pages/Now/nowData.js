@@ -422,12 +422,6 @@ export const objects = [
     yearsAgo: 521e6,
     image: "/timeline/trilobites.webp",
   },
-  {
-    name: "The Sun forms",
-    when: "4.6 billion years ago",
-    yearsAgo: 4.6e9,
-    image: "/timeline/sun.png",
-  },
 ];
 
 // Lines that talk to you as you scroll, centred across the timeline at their
