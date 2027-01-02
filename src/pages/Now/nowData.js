@@ -2,6 +2,8 @@
 
 // TODO(ioav): draft goals based on the home page bio. Replace with your own.
 export const goals = {
+  // Shown under the column's title: change it whenever you change the goals
+  updated: "January 2027",
   quarter: [
     "Publish 12 posts on ioav.blog",
     "Upload 3 YouTube videos documenting my web development process",
@@ -26,6 +28,10 @@ export const goals = {
 // have `milestones` inside it ({ when, year, what }, newest first), each
 // placed on the scale. Keep milestones to one line, and clear of the entry's
 // own text at the top of the band (the newest about 100px down or more).
+// A job has `from` and `to` instead ("2024-07", or "present" for `to`). Only
+// the year it began is shown, but its dot sits at the month, and a band runs up
+// the line from there to the end of the month it finished. Hovering the band
+// shows the exact months and how long that was. `color` is the band's colour.
 // An entry or milestone can have an `image` (a path in public/timeline/, like
 // objects below): a picture beside it, across the line from its text. Until
 // the file is there, an empty frame shows the file name it's waiting for.
@@ -45,20 +51,25 @@ export const goals = {
 // `imageGap` (px) the space between it and the title (8 unless set; less than
 // 0 overlaps the title, to sit on it) and `imageTilt` (degrees) turns it
 // about its bottom edge, counterclockwise if less than 0.
+// `imageFramed: true` is for a picture with a background of its own (a photo, a
+// flag): rounded corners and a light shadow. Leave it off for cut-outs and logos.
+// `major: true` gives an entry a larger title. Keep it to a few turning points.
 export const eras = [
   {
     label: "Experience",
     items: [
       {
-        when: "2026",
-        year: 2026,
+        from: "2026-04",
+        to: "present",
+        color: "#7c5cdb", // violet
         what: "Freelance Web Developer",
         detail: "Building websites and apps with personality",
       },
       {
-        when: "2024",
-        year: 2024,
-        what: "Solution Architect at MongoDB",
+        from: "2024-07",
+        to: "2026-03",
+        color: "#12a150", // MongoDB's green
+        what: "Solutions Architect at MongoDB",
         image: "/timeline/mongodb-logo.png",
         imageWidth: 56,
         imageSpot: 1,
@@ -66,8 +77,9 @@ export const eras = [
           "In Barcelona, where I learned to present, to listen for what people actually need, and to explain complex things clearly",
       },
       {
-        when: "2022",
-        year: 2022,
+        from: "2021-07",
+        to: "2023-02",
+        color: "#e8871e", // orange
         what: "Software Engineer at Itlize",
         detail: "C# and .NET, from home",
       },
@@ -84,8 +96,9 @@ export const eras = [
         detail: "In New York, with a B.S. in Computer Science",
       },
       {
-        when: "2018",
-        year: 2018,
+        from: "2018-01",
+        to: "2020-01",
+        color: "#2f7fd1", // blue
         what: "Academic Tutor at New York Institute of Technology",
         detail: "Helping other students through their programming courses",
       },
@@ -115,13 +128,20 @@ export const eras = [
         year: 2003,
         what: "Moved to Costa Rica",
         image: "/timeline/costa-rica.png",
+        imageFramed: true,
+        imageWidth: 68,
         imageSpot: 1,
       },
       {
         when: "1999",
         year: 1999,
         what: "Born in Israel",
+        major: true,
+        // Where the heavier line of your own life, down from Now, ends
+        birth: true,
         image: "/timeline/israel.png",
+        imageFramed: true,
+        imageWidth: 68,
         imageSpot: 1,
       },
     ],
@@ -224,6 +244,7 @@ export const eras = [
         when: "12,000 years ago",
         yearsAgo: 12_000,
         what: "Agricultural Revolution",
+        major: true,
         image: "/timeline/agricultural-revolution.png",
         detail:
           "People began farming and herding instead of foraging, and settled in villages that would grow into cities",
@@ -245,6 +266,7 @@ export const eras = [
         when: "300,000 years ago",
         yearsAgo: 300_000,
         what: "The first Homo sapiens",
+        major: true,
         detail:
           "The oldest fossils of our species, found at Jebel Irhoud in Morocco",
       },
@@ -281,6 +303,7 @@ export const eras = [
         yearsAgo: 85e6,
         what: "Primates diverged from mammals",
         image: "/timeline/early-primate.png",
+        imageFramed: true,
       },
       {
         when: "325 million years ago",
@@ -298,9 +321,18 @@ export const eras = [
         when: "3.9 billion years ago",
         yearsAgo: 3.9e9,
         what: "The first life",
+        major: true,
         image: "/timeline/first-life.png",
         detail:
           "Everything alive today — every person, animal, and blade of grass — descends from a single common ancestor",
+      },
+      {
+        when: "4.5 billion years ago",
+        yearsAgo: 4.5e9,
+        what: "The Earth forms",
+        major: true,
+        detail:
+          "Dust and rock around the young Sun become a planet",
       },
     ],
   },
@@ -324,7 +356,7 @@ export const eras = [
 // out for just the name). `width` (px) sets the picture's size (otherwise
 // 130–180px). `spot` (0–1) sets where it sits across its side, from the
 // outer edge (0) to as close to the line as it can go (1); otherwise it's a
-// spot of its own.
+// spot of its own. `framed: true` is for photos, like `imageFramed` above.
 // `image` is a path to a picture in public/timeline/, e.g.
 // "/timeline/first-website.png" (transparent PNGs look best). Until it's set, an
 // empty frame shows where the picture will go.
@@ -339,6 +371,7 @@ export const objects = [
     name: "Me",
     year: 2010,
     image: "/timeline/me.png",
+    framed: true,
     width: 200,
     spot: 0.25,
   },
@@ -347,12 +380,14 @@ export const objects = [
     when: "1991",
     year: 1991,
     image: "/timeline/first-website.png",
+    framed: true,
   },
   {
     name: "The Moon landing",
     when: "1969",
     year: 1969,
     image: "/timeline/moon-landing.jpeg",
+    framed: true,
     side: "left",
   },
   {
@@ -360,6 +395,7 @@ export const objects = [
     when: "1903",
     year: 1903,
     image: "/timeline/flyer.jpg",
+    framed: true,
     side: "left",
   },
   {
@@ -379,6 +415,7 @@ export const objects = [
     when: "c. 2560 BC",
     year: -2560,
     image: "/timeline/pyramid.jpg",
+    framed: true,
   },
   {
     name: "Cuneiform writing",
@@ -397,6 +434,7 @@ export const objects = [
     when: "17,000 years ago",
     yearsAgo: 17_000,
     image: "/timeline/Lascaux.jpeg",
+    framed: true,
   },
   {
     name: "The last Neanderthals",
@@ -432,6 +470,12 @@ export const objects = [
 // below an entry's dot, 60px above the next one, and 95px from an object.
 // Human lifetimes are counted as 73 years (the world's life expectancy).
 export const asides = [
+  {
+    // Just below where the line of your own life ends
+    kind: "aside",
+    text: "Everything from here happened without me",
+    year: 1996.7,
+  },
   {
     // Two 73-year lifetimes, as the comparisons below count them
     kind: "comparison",

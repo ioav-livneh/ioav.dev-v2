@@ -71,7 +71,7 @@
 .Timeline-now {
   position: absolute;
   top: calc(0.55em + 4.5px);
-  left: calc(var(--line-x) - 4.5px);
+  left: calc(var(--line-x) - 4px);
   width: 9px;
   height: 9px;
   translate: 0 -50%;
@@ -91,35 +91,18 @@
   color: var(--mark);
 }
 
-/* "How I got here": a waypoint on the line, halfway between Now and the
-   first entry, on the side away from that entry's text, right up to the
-   line like a left-hand entry's title */
-.Timeline-title {
-  position: absolute;
-  top: calc(0.55em + 4.5px + var(--now-gap) / 2);
-  right: calc(100% - var(--line-x) + 28px);
-  translate: 0 -50%;
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1.5rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--text);
-}
-
 /* ---------- The beam of light ---------- */
 
 /* The full width of the window, from the top of the track down to the Big
-   Bang's dot (--light-height, measured by useTimelineScroll). The SVG is
-   stretched to fit, so its triangle runs from the window's two edges at the
-   top to a point on the line at the Big Bang: two hard edges of light that
-   close in steadily as you go down, with a faint wash of light between them.
-   Strokes stay the same width however far it's stretched
-   (non-scaling-stroke). Fades in from the top of the timeline. Its colour
-   (--light, set on the section by useTimelineScroll) is a neutral hairline
-   on the light page, then changes colour as you go back: warm white, amber
-   where the Earth formed, white again at the Big Bang. */
+   Bang's dot (--light-height, measured by useTimelineScroll). Its sides are
+   the universe's width at each moment: near the window's edges almost all the
+   way, then curving in to a point on the line. The SVG is stretched to fit;
+   strokes stay the same width however far (non-scaling-stroke). Fades in from
+   the top of the timeline. On the light page there's only the faint wash
+   between the edges. They come out with the dark (--light-edge, 0–1), in a
+   colour (--light) that changes as you go back: warm white, amber where the
+   Earth formed, white again at the Big Bang. Both are set on the section by
+   useTimelineScroll. */
 .Timeline-light {
   position: absolute;
   top: 0;
@@ -141,8 +124,21 @@
   fill: none;
   stroke: var(--light, transparent);
   stroke-width: 1.5px;
-  stroke-opacity: 0.55;
+  stroke-linejoin: round;
+  opacity: var(--light-edge, 0);
   vector-effect: non-scaling-stroke;
+}
+
+/* The edge's glow: wide faint strokes under it (a blur would be slow on
+   something this tall) */
+.Timeline-light-edge.is-glow {
+  stroke-width: 7px;
+  stroke-opacity: 0.16;
+}
+
+.Timeline-light-edge.is-halo {
+  stroke-width: 20px;
+  stroke-opacity: 0.07;
 }
 
 /* ---------- Rock layers ---------- */
@@ -215,6 +211,13 @@
   border-bottom: 1px solid rgb(235 205 165 / 0.18);
 }
 
+/* Where the Earth has its own entry, it ends just above that entry's text
+   instead of running through it, however tall the entry before it grows */
+.Timeline-rock.is-last.is-to-next {
+  height: auto;
+  bottom: 14px;
+}
+
 /* The line runs from "Now" (where the Now page's branches meet it) down into
    the Big Bang */
 .Timeline-track::before {
@@ -227,6 +230,21 @@
   left: var(--line-x);
   width: 1px;
   background: var(--line-strong);
+}
+
+/* Your own life, over the line of time: heavier and darker, from "Now" down to
+   the birth entry's dot (--life-height, from useTimelineScroll.js). Draws
+   itself as you scroll, as far as the reading line (--drawn, 0–1); ahead of
+   that there's only the thin line. */
+.Timeline-life {
+  position: absolute;
+  top: calc(0.55em + 4.5px);
+  height: max(0px, calc(var(--life-height, 0px) - 0.55em - 4.5px));
+  left: calc(var(--line-x) - 1px);
+  width: 3px;
+  background: var(--mark);
+  transform: scaleY(var(--drawn, 1));
+  transform-origin: 50% 0;
 }
 
 .Timeline-items {
@@ -269,6 +287,19 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--mark) 14%, transparent);
 }
 
+/* Where your life begins: a larger dot that stays open, even once passed */
+.Timeline-row.is-birth::before {
+  left: calc(var(--line-x) - 6px);
+  top: calc(0.55em - 2px);
+  width: 13px;
+  height: 13px;
+  border-width: 3px;
+}
+
+.Timeline-row.is-birth.is-lit::before {
+  background: var(--bg);
+}
+
 .Timeline-when {
   grid-area: when;
   font-family: var(--font-mono);
@@ -286,6 +317,30 @@
   line-height: 1.35;
 }
 
+/* A turning point (`major` in nowData.js): a larger title. Raised by as much as
+   its first line is deeper, so it stays level with its date and dot. */
+.Timeline-row.is-major .Timeline-what {
+  margin-top: calc(1.175rem - 0.95em);
+  font-weight: 600;
+  font-size: clamp(1.45rem, 2.6vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* A job's title opens the card over its band (TimelineTenure): underlined in
+   the band's colour to say so */
+.Timeline-job {
+  cursor: help;
+  text-decoration: underline dotted 2px color-mix(in srgb, var(--band, var(--mark)) 75%, transparent);
+  text-underline-offset: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.Timeline-job:hover {
+  text-decoration-color: var(--band, var(--mark));
+  text-decoration-style: solid;
+}
+
 /* An entry's picture just above its title (imageAbove in nowData.js), lined
    up with the title's edge by the line. It rises into the space above, so the
    title stays level with its dot. */
@@ -299,7 +354,6 @@
      resting where it sits */
   rotate: var(--image-tilt, 0deg);
   transform-origin: 50% 100%;
-  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.35));
 }
 
 /* A little in from the line, clear of the date of the entry above, unless the
@@ -463,8 +517,11 @@ li.is-left > .Timeline-row .Timeline-what-image {
   text-align: center;
 }
 
-/* "Every human who ever lived is above you now" */
+/* "Everything from here happened without me" */
 .Timeline-aside.is-aside .Timeline-aside-text {
+  /* Fades out from the line, so the pill has no edge to see: the page behind
+     is a shade darker than --bg, from the wash of light */
+  background: radial-gradient(closest-side, var(--bg) 35%, transparent);
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.15rem, 2.2vw, 1.45rem);
@@ -521,6 +578,125 @@ li.is-left > .Timeline-row .Timeline-what-image {
   line-height: 1;
   white-space: nowrap;
   color: var(--mark);
+}
+
+/* A job: a band either side of your life's line, from its dot (the month it
+   began) up to when it ended (--length, from timelineLayout.js). Behind the
+   line and its dots. */
+.Timeline-tenure {
+  position: absolute;
+  z-index: -1;
+  top: calc(0.55em + 4.5px - var(--length));
+  left: calc(var(--line-x) - 6px);
+  width: 13px;
+  height: var(--length);
+  border-radius: 3px 3px 0 0;
+  /* Its own colour (`color` in nowData.js) */
+  background: color-mix(in srgb, var(--band, var(--mark)) 18%, transparent);
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+
+/* Fills with its colour down to the reading line, along with the line */
+.Timeline-tenure::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--band, var(--mark)) 52%, transparent);
+  transform: scaleY(var(--drawn, 1));
+  transform-origin: 50% 0;
+}
+
+/* The area over a job's band that shows its card: as wide as the gap between
+   the two columns of text, so the thin band is easy to hit */
+.Timeline-tenure-hit {
+  position: absolute;
+  z-index: 2;
+  top: calc(0.55em + 4.5px - var(--length));
+  left: calc(var(--line-x) - 20px);
+  width: 41px;
+  height: var(--length);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.Timeline-tenure-hit:hover,
+.Timeline-tenure-hit:focus-visible {
+  z-index: 3;
+}
+
+.Timeline-tenure-hit:hover + .Timeline-tenure,
+.Timeline-tenure-hit:focus-visible + .Timeline-tenure {
+  background: var(--band, var(--mark));
+}
+
+/* "Jul 2021 – Feb 2023", "1 yr 8 mos": beside the middle of the band */
+.Timeline-tenure-card {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  translate: -4px -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: max-content;
+  box-sizing: border-box;
+  max-width: min(334px, calc(100vw - 92px));
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, translate 0.18s ease, visibility 0.18s;
+}
+
+.Timeline-tenure-hit:hover .Timeline-tenure-card,
+.Timeline-tenure-hit:focus-visible .Timeline-tenure-card {
+  translate: 0 -50%;
+  opacity: 1;
+  visibility: visible;
+}
+
+.Timeline-tenure-what {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.Timeline-tenure-dates,
+.Timeline-tenure-lasted {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+.Timeline-tenure-lasted {
+  color: var(--text-muted);
+}
+
+/* Cap across the line where it ended, unless the dot above marks that */
+.Timeline-tenure:not(.is-joined)::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -2px;
+  width: 17px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--band, var(--mark));
 }
 
 /* Milestones: placed from the entry's dot (this box), each at --top */
@@ -674,8 +850,24 @@ li.is-left > .Timeline-row .Timeline-what-image {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  /* Lifts it off the page a little, like a sticker */
-  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.35));
+}
+
+/* A photo or flag (`framed` in nowData.js): the image is only as big as the
+   picture itself, centred in its square, so the corners and shadow are the
+   picture's own. Cut-outs and logos sit flat on the page. */
+.Timeline-object.is-framed .Timeline-object-image:has(img) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.Timeline-object.is-framed .Timeline-object-image img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 6px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.18);
 }
 
 .Timeline-object-name {
@@ -1130,11 +1322,12 @@ li.is-left > .Timeline-row .Timeline-what-image {
   pointer-events: none;
 }
 
+/* Just right of the line, where the entries' text starts: clear of the line,
+   the jobs' bands and the tick years, which are all on it or to its left */
 .Timeline-readout-value {
   position: absolute;
-  left: 50%;
+  left: calc(50% + 28px);
   bottom: 12px;
-  translate: -50% 0;
   white-space: nowrap;
   font-family: var(--font-display);
   font-weight: 500;
@@ -1234,18 +1427,18 @@ li.is-left > .Timeline-row .Timeline-what-image {
     --line-x: 4px;
   }
 
+  /* The line is at the left edge here, so the middle is clear of it */
+  .Timeline-readout-value {
+    left: 50%;
+    translate: -50% 0;
+  }
+
   /* The line is at the left edge, so "Now" goes to the right of its dot, in
      line with the entries' dates (32px from the track's edge, like
      .Timeline-row's padding; the dot starts half a px left of it) */
   .Timeline-now-label {
     right: auto;
     left: 32.5px;
-  }
-
-  /* The heading goes right of the line too, in line with the entries' text */
-  .Timeline-title {
-    right: auto;
-    left: 32px;
   }
 
   .Timeline-row {
@@ -1257,6 +1450,11 @@ li.is-left > .Timeline-row .Timeline-what-image {
 
   .Timeline-when {
     text-align: left;
+  }
+
+  /* Under its date here, not level with it */
+  .Timeline-row.is-major .Timeline-what {
+    margin-top: 0;
   }
 
   /* The date is above the title here, so the picture goes between the two,
@@ -1333,6 +1531,32 @@ li.is-left > .Timeline-row .Timeline-what-image {
     translate: none;
   }
 
+  /* The line just below where your life begins: there's no clear space for it
+     at its date here, so it follows the entry and its flag, in the text column */
+  .Timeline-items > li:has(> .is-birth) > .Timeline-objects {
+    margin-bottom: 0;
+  }
+
+  .Timeline-items > li:has(> .is-birth) > .Timeline-asides {
+    position: static;
+    order: 1;
+    height: auto;
+    padding: 20px 0 36px 32px;
+  }
+
+  .is-birth ~ .Timeline-asides .Timeline-aside {
+    position: static;
+    justify-content: flex-start;
+    translate: none;
+  }
+
+  .is-birth ~ .Timeline-asides .Timeline-aside.is-aside .Timeline-aside-text {
+    max-width: none;
+    padding: 0;
+    background: none;
+    text-align: left;
+  }
+
   .Timeline-object-name {
     font-size: 12px;
   }
@@ -1375,6 +1599,14 @@ li.is-left > .Timeline-row .Timeline-what-image {
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  /* Already drawn */
+  .Timeline-life,
+  .Timeline-tenure::before {
+    transform: none;
+  }
+
+  .Timeline-tenure,
+  .Timeline-tenure-card,
   .Timeline-egg-image,
   .Timeline-egg-art,
   .Timeline-bang {

@@ -14,9 +14,9 @@
 }
 
 /* Slid up out of view while you scroll down (is-hidden, from Navbar.js).
-   Stays put while something in it has keyboard focus, so tabbing through
-   the links never leaves them off-screen. */
-.Navbar.is-hidden:not(:focus-within) {
+   Stays put while something in it has keyboard focus (not just a tap), so
+   tabbing through the links never leaves them off-screen. */
+.Navbar.is-hidden:not(:has(:focus-visible)) {
   translate: 0 -100%;
 }
 
@@ -101,32 +101,121 @@
   padding: 6px 14px;
 }
 
-/* Phones: tighter, so all five fit on one row instead of leaving Resume
-   alone on a second. Each link keeps a 44px-tall tap area. */
-@media (max-width: 480px) {
-  /* Less room between the logo and the links, so the 16px links still fit
-     beside it at 360px */
+/* Only phones have a menu button */
+.Navbar-menu-button {
+  display: none;
+}
+
+/* Phones: the links drop down from a menu button, as a full-width panel
+   under the navbar */
+@media (max-width: 600px) {
   .Navbar {
-    column-gap: 12px;
+    flex-wrap: nowrap;
+    padding: 10px 0;
   }
 
+  /* 44px to tap; pulled out so the bars line up with the page's edge */
+  .Navbar-menu-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .Navbar-menu-icon {
+    position: relative;
+    width: 22px;
+    height: 10px;
+  }
+
+  .Navbar-menu-icon::before,
+  .Navbar-menu-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 0.2s ease;
+  }
+
+  .Navbar-menu-icon::before {
+    top: 0;
+  }
+
+  .Navbar-menu-icon::after {
+    bottom: 0;
+  }
+
+  .Navbar-menu-button[aria-expanded="true"] .Navbar-menu-icon::before {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .Navbar-menu-button[aria-expanded="true"] .Navbar-menu-icon::after {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  /* visibility, so closed links can't be tapped, tabbed to or read out */
   .Navbar-links {
-    gap: 8px 2px;
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 4px 32px 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 24px -16px rgb(23 33 35 / 0.18);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0s linear 0.18s;
+  }
+
+  .Navbar-links.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
   }
 
   .Navbar-links a {
-    padding: 13px 7px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
   }
 
   .Navbar-links .Bio-resume {
-    margin-left: 6px;
-    padding: 6px 12px;
+    margin-top: 20px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--accent);
+    text-align: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .Navbar-logo,
-  .Navbar-links .Bio-resume {
+  .Navbar-links,
+  .Navbar-links .Bio-resume,
+  .Navbar-menu-icon::before,
+  .Navbar-menu-icon::after {
     transition: none;
   }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useFadeIn } from "../../utils/useFadeIn";
 import { Link } from "react-router-dom";
 import "./Navbar.css";
@@ -10,6 +10,10 @@ const SCROLL_TOLERANCE = 8;
 
 const Navbar = () => {
   const navbarRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  // Phones only (Navbar.css): whether the links are dropped down from the
+  // menu button. Wider screens always show them in a row.
+  const [menuOpen, setMenuOpen] = useState(false);
   useFadeIn(navbarRef, "navbar");
 
   // Hides the navbar while you scroll down and brings it back as soon as you
@@ -29,6 +33,7 @@ const Navbar = () => {
         lastY = y;
       } else if (Math.abs(delta) >= SCROLL_TOLERANCE) {
         navbar.classList.toggle("is-hidden", delta > 0);
+        if (delta > 0) setMenuOpen(false);
         lastY = y;
       }
     };
@@ -42,6 +47,25 @@ const Navbar = () => {
       cancelAnimationFrame(frame);
     };
   }, []);
+
+  // While the menu is open, Esc or a tap anywhere outside it closes it
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current.focus();
+    };
+    const handlePointerDown = (event) => {
+      if (!navbarRef.current.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [menuOpen]);
 
   return (
     <header className="Navbar" ref={navbarRef}>
@@ -60,15 +84,39 @@ const Navbar = () => {
           height="34"
         />
       </a>
-      <nav className="Navbar-links" aria-label="Sections">
-        <Link to="/now" data-fade>
-          Now
-        </Link>
+      <button
+        type="button"
+        className="Navbar-menu-button"
+        ref={menuButtonRef}
+        aria-expanded={menuOpen}
+        aria-controls="navbar-links"
+        aria-label="Menu"
+        onClick={() => setMenuOpen((open) => !open)}
+        data-fade
+      >
+        {/* Two bars that cross into an X while the menu is open */}
+        <span className="Navbar-menu-icon" aria-hidden="true" />
+      </button>
+      {/* Choosing a link closes the menu */}
+      <nav
+        id="navbar-links"
+        className={`Navbar-links${menuOpen ? " is-open" : ""}`}
+        aria-label="Sections"
+        onClick={(event) => {
+          if (event.target.closest("a")) setMenuOpen(false);
+        }}
+      >
         <a href="/#work" data-fade>
           Work
         </a>
         <a href="https://ioav.blog" data-fade>
           Blog
+        </a>
+        <Link to="/now" data-fade>
+          Now
+        </Link>
+        <a href="/#contact" data-fade>
+          Contact
         </a>
         <a className="Bio-resume" href="/resume.pdf" data-fade>
           Resume

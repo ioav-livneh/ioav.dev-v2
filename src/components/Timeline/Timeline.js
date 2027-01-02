@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   eras,
   objects,
@@ -6,17 +6,35 @@ import {
   ending,
   EGG_URL,
 } from "../../pages/Now/nowData";
-import { buildTimeline, NOW_GAP } from "./timelineLayout";
+import { buildTimeline, WIDEST_SIDE } from "./timelineLayout";
 import { useTimelineScroll } from "./useTimelineScroll";
 import TimelineHud from "./TimelineHud";
 import EggVideo from "./EggVideo";
 import { rideToNow } from "./rideToNow";
 import "./Timeline.css";
 
-// Worked out once: the data never changes while the page is open
-const timeline = buildTimeline(eras, objects, asides);
-const lastEra = timeline[timeline.length - 1];
-const lastItem = lastEra.items[lastEra.items.length - 1];
+// How wide each side of the line is (px), for placing the pictures beside it:
+// measured in steps, so resizing the window only now and then moves them. On
+// phones (one column, sized in Timeline.css) it's left at the widest.
+const SIDE_STEP = 20;
+function useSideWidth(trackRef) {
+  const [side, setSide] = useState(WIDEST_SIDE);
+  useLayoutEffect(() => {
+    const phone = window.matchMedia("(max-width: 640px)");
+    const measure = () => {
+      const half = Math.floor(trackRef.current.offsetWidth / 2);
+      setSide(
+        phone.matches || half >= WIDEST_SIDE
+          ? WIDEST_SIDE
+          : Math.floor(half / SIDE_STEP) * SIDE_STEP,
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [trackRef]);
+  return side;
+}
 
 // Things from the past (the first website, a T. rex…) at their exact date in
 // the gap after an entry: a picture with its name and date, on the other side
@@ -34,7 +52,7 @@ const TimelineObjects = ({ objects }) => (
     {objects.map((object) => (
       <li
         key={object.name}
-        className={`Timeline-object${object.bare ? " is-bare" : ""}${object.width ? " is-sized" : ""}${object.side ? ` on-${object.side}` : ""}`}
+        className={`Timeline-object${object.bare ? " is-bare" : ""}${object.width ? " is-sized" : ""}${object.framed ? " is-framed" : ""}${object.side ? ` on-${object.side}` : ""}`}
         data-milestone={object.milestone}
         style={{
           "--top": `${object.top}px`,
@@ -128,7 +146,7 @@ const TimelineRuler = ({ ticks, markers }) => (
 // the Earth formed (rock.end) it stops.
 const TimelineRock = ({ rock }) => (
   <div
-    className={`Timeline-rock${rock.offset === 0 ? " is-first" : ""}${rock.end != null ? " is-last" : ""}`}
+    className={`Timeline-rock${rock.offset === 0 ? " is-first" : ""}${rock.end != null ? " is-last" : ""}${rock.toNext ? " is-to-next" : ""}`}
     style={{
       "--offset": `${rock.offset}px`,
       ...(rock.end != null && { "--end": `${rock.end}px` }),
@@ -148,6 +166,35 @@ const TimelineStretch = ({ stretch }) => (
   >
     <span className="Timeline-stretch-start">{stretch.startLabel}</span>
   </div>
+);
+
+// A job's band, and over it a wider area to hover, focus or tap that shows a
+// card with its exact dates and how long it lasted. They're separate because
+// the band is drawn behind the line, where the pointer can't reach it. The job's
+// title is this button's <label>, so hovering or tapping the title does the
+// same to the button, and opens the card too.
+const tenureId = (item) => `job-${item.from}`;
+const TimelineTenure = ({ item }) => (
+  <>
+    <button
+      type="button"
+      id={tenureId(item)}
+      className="Timeline-tenure-hit"
+      style={{ "--length": `${item.tenure.length}px` }}
+      aria-label={`${item.what}: ${item.dates}, ${item.lasted}`}
+    >
+      <span className="Timeline-tenure-card">
+        <span className="Timeline-tenure-what">{item.what}</span>
+        <span className="Timeline-tenure-dates">{item.dates}</span>
+        <span className="Timeline-tenure-lasted">{item.lasted}</span>
+      </span>
+    </button>
+    <div
+      className={`Timeline-tenure${item.tenure.joined ? " is-joined" : ""}`}
+      style={{ "--length": `${item.tenure.length}px`, "--band": item.color }}
+      aria-hidden="true"
+    />
+  </>
 );
 
 // Dated moments inside a stretch, each at its place on the time scale
@@ -172,6 +219,15 @@ const TimelineMilestones = ({ milestones }) => (
 // The scroll-driven effects live in useTimelineScroll.
 const Timeline = () => {
   const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+  const side = useSideWidth(trackRef);
+  // Only where the pictures go depends on the width: everything else is the
+  // same each time, so the elements useTimelineScroll holds on to stay put
+  const { nowGap, eras: timeline } = useMemo(
+    () => buildTimeline(eras, objects, asides, side),
+    [side],
+  );
+  const lastItem = timeline[timeline.length - 1].items.slice(-1)[0];
   const hud = useTimelineScroll(sectionRef);
   const [eggOpen, setEggOpen] = useState(false);
 
@@ -186,51 +242,40 @@ const Timeline = () => {
   return (
     <section
       className="Timeline section"
-      aria-labelledby="timeline-title"
+      aria-label="Timeline"
       ref={sectionRef}
     >
       {/* Fixed star field that fades in the deeper you scroll */}
       <div className="Timeline-stars" aria-hidden="true" />
-      <div className="Timeline-track" style={{ "--now-gap": `${NOW_GAP}px` }}>
+      <div className="Timeline-track" ref={trackRef} style={{ "--now-gap": `${nowGap}px` }}>
+        {/* Your own life: a heavier line over the line of time, from today down
+            to the entry marked `birth` in nowData.js, where it ends in an open
+            dot. Only the thin line of time goes on below it. Draws itself as
+            you scroll (useTimelineScroll). */}
+        <span className="Timeline-life" aria-hidden="true" />
         {/* Today, at the top of the line, a little above the first entry
-            (dated this year). On the Now page, the line branches up from here
+            (that far above it on the scale). On the Now page, the line branches up from here
             into the columns above (NowBranches.js). */}
         <div className="Timeline-now">
           <span className="Timeline-now-label">Now</span>
         </div>
-        {/* The section's heading, as a waypoint on the line between today
-            and the first entry */}
-        <h2 className="Timeline-title" id="timeline-title">
-          How I got here
-        </h2>
-        {/* A beam of light behind the line: two sharp edges of light from the
-            window's sides today, closing in all the way down to a point at
-            the Big Bang, with a faint wash of light between them, changing
-            colour as you go back (useTimelineScroll). Stretched to fit
-            (viewBox 0–100 both ways); useTimelineScroll sizes it and moves
-            the point onto the line (the data-apex x's). */}
+        {/* The universe, as wide as it was at each moment: an edge of light
+            down each side of the window that barely moves for most of the way,
+            then curves in to a point at the Big Bang, with a faint wash of
+            light between the two. The edges only come out as the page goes
+            dark. useTimelineScroll draws the paths, in this viewBox's 0–100
+            units both ways, stretched to fit. Each edge is three strokes, two
+            wide and faint under a fine one, for its glow. */}
         <svg
           className="Timeline-light"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <polygon
-            className="Timeline-light-fill"
-            points="0,0 100,0 50,100"
-            data-apex
-          />
-          {[0, 100].map((x) => (
-            <line
-              key={x}
-              className="Timeline-light-edge"
-              x1={x}
-              y1="0"
-              x2="50"
-              y2="100"
-              data-apex
-            />
-          ))}
+          <path className="Timeline-light-fill" />
+          <path className="Timeline-light-edge is-halo" />
+          <path className="Timeline-light-edge is-glow" />
+          <path className="Timeline-light-edge" />
         </svg>
         {timeline.map((era) => (
           <div className="Timeline-era" key={era.label}>
@@ -241,7 +286,7 @@ const Timeline = () => {
                 const isBang = item === lastItem;
                 return (
                   <li
-                    key={item.when}
+                    key={item.what}
                     className={item.side === "left" ? "is-left" : undefined}
                     style={
                       item.gap ? { "--span": `${item.gap.span}px` } : undefined
@@ -249,8 +294,10 @@ const Timeline = () => {
                   >
                     {item.gap?.rock && <TimelineRock rock={item.gap.rock} />}
                     {item.stretch && <TimelineStretch stretch={item.stretch} />}
+                    {/* A job's band, up the line from its dot to its end */}
+                    {item.tenure && <TimelineTenure item={item} />}
                     <div
-                      className={`Timeline-row${isBang ? " is-bang" : ""}`}
+                      className={`Timeline-row${isBang ? " is-bang" : ""}${item.birth ? " is-birth" : ""}${item.major ? " is-major" : ""}`}
                       data-ago={item.yearsAgo}
                     >
                       {/* The burst of light the line ends in */}
@@ -274,7 +321,17 @@ const Timeline = () => {
                             }}
                           />
                         )}
-                        {item.what}
+                        {item.tenure ? (
+                          <label
+                            className="Timeline-job"
+                            htmlFor={tenureId(item)}
+                            style={{ "--band": item.color }}
+                          >
+                            {item.what}
+                          </label>
+                        ) : (
+                          item.what
+                        )}
                         {item.detail && (
                           <span className="Timeline-detail">{item.detail}</span>
                         )}

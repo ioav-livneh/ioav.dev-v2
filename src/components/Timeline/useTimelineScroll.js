@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatMoment, momentBetween } from "./timelineLayout";
+import { formatMoment, momentBetween, universeSize } from "./timelineLayout";
 
 // Everything on the timeline that reacts to scrolling, driven by one
 // measurement per frame of where the reading line is (the dashed line across
@@ -9,9 +9,11 @@ import { formatMoment, momentBetween } from "./timelineLayout";
 //     page, then rock, then space), the beam of light changing colour, and the
 //     stars coming out before the Earth formed
 //   - entries' dots lighting up as they pass the reading line
+//   - your life's line drawing itself down to the reading line, and the jobs'
+//     bands along it filling with colour as it goes
 //   - when the "back to now" button shows
 //   - milestones and scale markers lighting up
-// Everything on the timeline is there from the start: nothing fades in.
+// All the text and pictures are there from the start: nothing fades in.
 // Most of it is written straight to the DOM and to CSS variables rather than
 // through React state, so scrolling doesn't re-render the component.
 
@@ -22,7 +24,7 @@ const ENDING_AT = 0.86;
 // How far down the window (0–1) the dashed reading line sits. The moment it
 // shows is measured here and entries' dots light up as they pass it. Keep in
 // sync with .Timeline-readout's top in Timeline.css.
-const READ_LINE = 0.78;
+export const READ_LINE = 0.78;
 
 // Stars only come out before the Earth formed: from 4.5 billion years ago,
 // reaching full brightness a billion years further back
@@ -52,6 +54,10 @@ const BEAM = [
   [255, 252, 246], // white
 ];
 const BANG_EASE = 2.5; // >1 holds the amber longer, then whitens near the end
+// How strongly the beam's edges show: not at all on the light page (light can't
+// glow there), this much in the rock, and up to the second at the Big Bang
+const EDGE = [0.5, 0.95];
+const LIGHT_POINTS = 240; // points each edge's curve is drawn through
 const LIGHT_LEAST = 3; // the least contrast the beam keeps against the background
 
 // 0–1 with an ease in and out, for the blends between chapters
@@ -141,7 +147,7 @@ const overlaps = (a, b, pad) =>
   a.top - pad < b.bottom &&
   a.bottom + pad > b.top;
 
-// The background and the beam's colour at `y` (px down the page),
+// The background, the beam's colour and how strongly its edges show at `y` (px down the page),
 // from where the chapters change: `earth` (the rock begins), `space` (the
 // Earth formed) and `bang` (the Big Bang), and how long the blends are
 function chapterAt(y, { earth, space, bang }, blend) {
@@ -156,20 +162,25 @@ function chapterAt(y, { earth, space, bang }, blend) {
     y < space
       ? mix(BEAM[0], BEAM[1], along(earth, space))
       : mix(BEAM[1], BEAM[2], along(space, bang) ** BANG_EASE);
-  return { background: background.map(Math.round), beam };
+  const edge =
+    y < space
+      ? EDGE[0] * smooth(along(earth - blend, earth + blend))
+      : EDGE[0] + (EDGE[1] - EDGE[0]) * along(space, bang);
+  return { background: background.map(Math.round), beam, edge };
 }
 
 // The variables set on the timeline's <section> as you scroll: its own
 // background colour (--bg, so everything inside drawn in the page colour
 // matches it), the text and line colours that go with it (--mark, the dots,
 // dates and bands on the line, is the soft text colour), the beam of light's
-// colour (--light) and the stars. The rest of the page keeps the site's usual
+// colour (--light) and its edges' strength (--light-edge), and the stars. The rest of the page keeps the site's usual
 // colours.
 const SECTION_VARS = [
   "--bg",
   ...INKS.map((ink) => ink.name),
   "--mark",
   "--light",
+  "--light-edge",
   "--star-opacity",
 ];
 
@@ -190,6 +201,8 @@ export function useTimelineScroll(sectionRef) {
     const secondEraStart = rows.indexOf(
       section.querySelectorAll(".Timeline-era")[1]?.querySelector(".Timeline-row"),
     );
+    const lifeLine = section.querySelector(".Timeline-life");
+    const bands = [...section.querySelectorAll(".Timeline-tenure")];
     const readout = section.querySelector(".Timeline-readout-value");
     const endingAfter = section.querySelector(".Timeline-ending-after");
     // "So what is the universe, really?": once it's in view, the readout and
@@ -233,14 +246,21 @@ export function useTimelineScroll(sectionRef) {
     const lightOnPage = hexToRgb(rootStyle.getPropertyValue("--text-muted"));
 
     // The beam of light (.Timeline-light): from the top of the track down to
-    // the Big Bang's dot, with its point on the line there. Its top corners
-    // are the window's edges. Measured from offsets, so scrolling doesn't
-    // change the numbers. Only the layout changes it.
+    // the Big Bang's dot, its sides the universe's width at each moment
+    // (universeSize), from the window's edges today to a point on the line.
+    // Measured from offsets, so scrolling doesn't change the numbers. Only
+    // the layout changes it.
     const light = section.querySelector(".Timeline-light");
-    const apexShapes = [...light.querySelectorAll("[data-apex]")];
+    const lightFill = light.querySelector(".Timeline-light-fill");
+    const lightEdges = [...light.querySelectorAll(".Timeline-light-edge")];
     const bangRow = rows[rows.length - 1];
+    const birthRow = section.querySelector(".Timeline-row.is-birth");
+    // px from the top of the track down to an entry's dot
+    const dotTop = (row) => row.parentElement.offsetTop + row.offsetTop + DOT_OFFSET;
     const sizeLight = () => {
-      const height = bangRow.parentElement.offsetTop + bangRow.offsetTop + DOT_OFFSET;
+      const height = dotTop(bangRow);
+      // The heavier line of your own life ends at the birth entry's dot
+      if (birthRow) track.style.setProperty("--life-height", `${dotTop(birthRow)}px`);
       const trackWidth = track.offsetWidth;
       const lineVar = getComputedStyle(track).getPropertyValue("--line-x").trim();
       const lineX = lineVar.endsWith("%")
@@ -249,16 +269,30 @@ export function useTimelineScroll(sectionRef) {
       // The beam is the window's width, centred on the track. Where the line
       // is across it, in the SVG's 0–100 units.
       const width = light.getBoundingClientRect().width;
-      const apex = (((lineX + (width - trackWidth) / 2) / width) * 100).toFixed(3);
+      const apex = ((lineX + (width - trackWidth) / 2) / width) * 100;
       // On the track, since the line itself ends there too (Timeline.css)
       track.style.setProperty("--light-height", `${height}px`);
-      apexShapes.forEach((shape) => {
-        if (shape.tagName === "polygon") {
-          shape.setAttribute("points", `0,0 100,0 ${apex},100`);
-        } else {
-          shape.setAttribute("x2", apex);
-        }
-      });
+      // Points down the curve, closer and closer together towards the Big
+      // Bang, where it turns in fastest
+      const dots = rows.map(dotTop);
+      const left = [];
+      const right = [];
+      let current = 0;
+      for (let i = 0; i <= LIGHT_POINTS; i++) {
+        const y = height * (1 - (1 - i / LIGHT_POINTS) ** 3);
+        while (current < rows.length - 2 && dots[current + 1] <= y) current++;
+        const progress = clamp01((y - dots[current]) / (dots[current + 1] - dots[current]));
+        const size =
+          i === LIGHT_POINTS
+            ? 0
+            : universeSize(momentBetween(yearsAgo[current], yearsAgo[current + 1], progress));
+        const down = ((y / height) * 100).toFixed(4);
+        left.push(`${(apex * (1 - size)).toFixed(3)},${down}`);
+        right.push(`${(apex + (100 - apex) * size).toFixed(3)},${down}`);
+      }
+      const outline = `M ${left.join(" L ")} L ${right.reverse().join(" L ")}`;
+      lightFill.setAttribute("d", `${outline} Z`);
+      lightEdges.forEach((edge) => edge.setAttribute("d", outline));
     };
     // On phones the line's labels (scale markers, a stretch's start year) share
     // one narrow column with the text and pictures, which flow down the page
@@ -445,6 +479,9 @@ export function useTimelineScroll(sectionRef) {
         const rect = milestone.getBoundingClientRect();
         return rect.top + (narrow.matches ? PHONE_MILESTONE_DOT : rect.height / 2);
       });
+      const lifeTop = track.getBoundingClientRect().top + DOT_OFFSET;
+      const lifeBottom = birthRow ? birthRow.getBoundingClientRect().top + DOT_OFFSET : lifeTop;
+      const bandBoxes = bands.map((band) => band.getBoundingClientRect());
       const endingAfterTop = endingAfter.getBoundingClientRect().top;
       const sectionTop = section.getBoundingClientRect().top;
       const questionInView = question.getBoundingClientRect().top < viewport;
@@ -472,11 +509,13 @@ export function useTimelineScroll(sectionRef) {
         (chapters.space - chapters.earth) / 3,
         (chapters.bang - chapters.space) / 3,
       );
-      const { background, beam } = chapterAt(reading - sectionTop, chapters, blend);
+      const { background, beam, edge } = chapterAt(reading - sectionTop, chapters, blend);
       const [r, g, b] = background.map((channel) => Math.round(channel * (1 - quantisedBeyond)));
       setSectionVar("--bg", `rgb(${r} ${g} ${b})`);
       setInks([r, g, b]);
       setSectionVar("--light", toCss(inkFor([r, g, b], lightOnPage, beam, LIGHT_LEAST)));
+
+      setSectionVar("--light-edge", edge.toFixed(2));
 
       // The moment in time at the reading line (years ago), from the entry
       // just above it and how far it is towards the next one
@@ -498,6 +537,15 @@ export function useTimelineScroll(sectionRef) {
       // billion years, and thin out again in the darkness at the end.
       const starsIn = Math.round(clamp01((ago - STARS_FROM) / STARS_FADE) * 100) / 100;
       setSectionVar("--star-opacity", (starsIn * (1 - 0.85 * quantisedBeyond)).toFixed(3));
+
+      // Your life's line is drawn from "Now" as far as the reading line, and
+      // each job's band filled as far (--drawn, 0–1)
+      const draw = (key, element, top, bottom) =>
+        write(key, clamp01((reading - top) / (bottom - top || 1)).toFixed(5), (drawn) =>
+          element.style.setProperty("--drawn", drawn),
+        );
+      draw("life", lifeLine, lifeTop, lifeBottom);
+      bands.forEach((band, i) => draw(band, band, bandBoxes[i].top, bandBoxes[i].bottom));
 
       // Entries' dots light up once they pass the reading line
       rows.forEach((row, i) => {

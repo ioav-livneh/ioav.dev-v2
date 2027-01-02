@@ -44,6 +44,8 @@
   .Now-columns {
     /* minmax(0, …): equal however long their content (titles, track names) */
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Height for the branches to curve in gently */
+    padding-bottom: 210px;
   }
 }
 
@@ -79,7 +81,8 @@
 }
 
 /* The timeline's line branching out of its "Now" dot into the columns:
-   hairlines like the line itself, ending in points like its dots. Over the
+   as heavy as your own stretch of it (.Timeline-life), ending in dots like
+   its entries'. Over the
    sections (z-index 3), which only ever sit beside it. */
 .NowBranches {
   position: absolute;
@@ -93,12 +96,31 @@
 
 .NowBranches-line {
   fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 1px;
+  stroke: var(--text-soft);
+  stroke-width: 3px;
 }
 
+/* The stroke is the soft ring around the dot: painted under it, 4px showing */
 .NowBranches-point {
   fill: var(--text-soft);
+  stroke: color-mix(in srgb, var(--text-soft) 14%, transparent);
+  stroke-width: 8px;
+  paint-order: stroke;
+  /* Appears as its branch starts drawing (NowBranches.js) */
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0;
+  transition: scale 200ms ease-out;
+}
+
+.NowBranches-point.is-drawn {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .NowBranches-point {
+    transition: none;
+  }
 }
 
 .Now-column {

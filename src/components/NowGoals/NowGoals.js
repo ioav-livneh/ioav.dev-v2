@@ -18,6 +18,7 @@ const NowGoals = () => (
     <h2 className="Now-column-title" id="now-goals">
       Goals
     </h2>
+    <p className="Now-subtitle">Last updated {goals.updated}</p>
     <GoalList title="This quarter" items={goals.quarter} />
     <GoalList title="Long term" items={goals.longTerm} />
   </section>
